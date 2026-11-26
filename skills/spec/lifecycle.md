@@ -22,7 +22,9 @@ roles (`L-documents`) are in [workflow.md](workflow.md). For a spec they mean:
   The evidence goes to the technical doc, the spike code is discarded, and the spec states the
   chosen approach. Design adjustments go back to the design doc.
 - **Back to plan:** `L-back-to-plan` when an implementation fails or is unacceptable because
-  of the spec, the spec is fixed. The code is not patched around it.
+  of the spec, the spec is fixed. The code is not patched around it. When the change goes back
+  to `draft`, the failed attempt's code is set aside, as *End a run without a fold* says
+  (`/nfx:implement`'s `worktree.md`), so the next build starts from a clean tree.
 
 ## Shaping work `L-shape`
 

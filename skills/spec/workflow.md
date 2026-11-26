@@ -33,7 +33,7 @@ beside it, the folder this file is in.
 - **Work found along the way** is a new pending change or a new spec, never added to a change
   already planned.
 - **Implement:** one change at a time, from the spec alone (`/nfx:implement`), one session per
-  change: `/clear` once it is committed.
+  change, with `/clear` between them as `L-commit-ask` allows.
 - **Back to plan:** a change that fails or is unacceptable because of the spec.
 - **A milestone at once:** when the user asks for one instead, `/nfx:implement` builds all its
   changes as one run on a milestone branch and brings what it would have asked to the run's end
@@ -124,8 +124,23 @@ project that uses `docs/` is followed.
   and nothing waits on the user (an open question, a deviation not auto-accepted, a finding or
   assumption marked *ask*, an unconfirmed human check, doubt about what belongs in the commit).
 - When something waits on the user, the session tells the user what, instead of committing.
-- A session suggests `/clear`, or a command that starts the next change, only once its own
-  work is committed; until then it says what is uncommitted and what its commit waits on.
+- A session suggests `/clear` and a command only when that command can start: the tree holds
+  no uncommitted change outside the foreign and transient files, or what it holds is the work
+  the command continues (a milestone run's re-run or answers session, a resumed run, the fold
+  of the change it built), and a change the command implements has every *Blocked by*
+  satisfied (`L-only-ready`, `L-built`). Otherwise the session names what is uncommitted and
+  what must happen to it, or the blocker to finish first (its worktree's path when a run
+  record names one), and gives no `/clear`.
+- Every command a session suggests to the user is written whole, ready to paste: its paths,
+  change name and milestone name filled in from the specs and the index (`/nfx:implement
+  documents/specs/x Milestone Safe completion`), never a placeholder such as `<name>` or a
+  description in place of the command ("the milestone"); when several could follow, each is
+  written whole.
+- When a session stops, refuses or ends before its work is done, it says what it left
+  (uncommitted files, a run record, a branch or worktree, a patch, a merge in progress), or
+  that it left nothing, and the next step: what the user does first, and the command to run
+  then, written whole. A stop whose file names its own next step says that one. A subagent's
+  report to the session that spawned it is not a stop to the user.
 - A "don't commit" or "don't push" in the session, or a project rule, wins.
 - A push goes only to the current branch's upstream.
 - A session never force-pushes, rewrites pushed history or skips hooks.

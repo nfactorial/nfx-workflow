@@ -44,10 +44,30 @@ M7. **Tidy round, once.** Gather every item recommended as a fix and not referre
     decide.
 M8. **The end verification, once.** Run the full verification (step 4, every verification step). If it
     fails, give the failure and the branch's diff from the base to a fresh implementer, as a
-    milestone run, then verify again and spawn a fix check (step 8). Commit what it fixes, with the
-    `Spec:` trailers of the specs it concerns. A fix that needs more than the code to change
-    (a new requirement, an interface another thing relies on) is not made: it goes on the list
-    under **M**, as does a failure left.
+    milestone run, as one batch; then verify again and spawn a fix check (step 8). An item the fix
+    check finds not fixed goes back once, then the full verification again. Commit the batch whole,
+    with the `Spec:` trailers of the specs it concerns, only when the full verification passes and
+    the fix check finds every item fixed; a hook that refuses the commit gets its output sent to the
+    implementer once, then a fix check, as M5's commit does. Never commit a subset.
+
+    Otherwise (the verification still fails, an item is still not fixed, the hook still refuses, or
+    the implementer leaves the fix unmade because it needs more than the code to change: a new
+    requirement, an interface another thing relies on) commit nothing of the batch. Save the run's
+    own files as a patch (`save-patch`) as
+    `<git dir>/nfx/milestone-<feature>-<slug>.end-fix-<run>.patch` and only then restore the tree
+    (`restore`), never the other way round. When that file exists, the patch is
+    `….end-fix-<run>-2.patch`, then `-3` and on, so no earlier attempt is overwritten. File an
+    **M** item naming the failure left and the patch. When `save-patch` lists no files, restore
+    nothing, and the item says no patch was saved. M9 and M10 then run with no uncommitted change
+    of the run's in the tree.
+
+    When `save-patch` or `restore` fails, write the failure, and the patch's path when it was
+    saved, to the report file, then stop, saying what you left and what the user does first, as
+    `L-commit-ask` says of a stop. After a failed `save-patch` the tree is untouched: the user fixes
+    the cause, then resumes with `/nfx:implement <feature> Milestone <name>`, written whole. After
+    a failed `restore` the patch holds the whole attempt: the user checks the files left, then
+    resumes the same way, and M1 sets those aside under its own `--unfinished-<run>` patch, which
+    leaves the M8 patch as it is.
 M9. **Fold, once.** Spawn one `nfx:spec-folder` agent to fold every change committed in this run,
     and any an earlier run committed but didn't fold. Its brief:
     - the rules folder, written out as an absolute path

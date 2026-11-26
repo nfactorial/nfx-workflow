@@ -116,7 +116,8 @@ pending change, from their headers and headings:
 
 A built spec's own row has no Delegation. End with the next change or spec to implement
 (`/nfx:implement <spec-path> [<change name>]`), or the planning it still needs. Give that
-command, and the fresh session before it, only once this session's edits are committed
-(`L-commit-ask`); otherwise say what is uncommitted and what the commit waits on. Work made
+command, and the fresh session before it, only as `L-commit-ask` allows the handoff;
+otherwise say what is uncommitted and what must happen to it, or the blocker to finish
+first. Work made
 `ready` gets a line on `/nfx:second-opinion <spec-path> [<change name>]`, recommended when risky
 (shared code, async or concurrent ordering, deep Delegation, high blast radius), else optional.

@@ -95,8 +95,25 @@ the worktree, the branch and the record, and tells the user what is left to do.
 When a change goes back to `draft` instead of being folded, when the user drops a run, or when a
 record names a run the user says no longer runs:
 
-- **In the main checkout:** delete the record. The working tree is the user's to commit, stash or
-  discard; say so, and touch nothing.
+- **In the main checkout, when the change goes back to `draft`:** set the run's code aside so the
+  next build starts from a clean tree, then delete the record. The run's files are the uncommitted
+  files under the change's *Touchpoints*. List the uncommitted files one by one (`git status
+  --porcelain --untracked-files=all`, so a folder is never one entry), and write every other one
+  to an exclude file (`run-records.md`'s). Run
+  `python3 <rules folder>/scripts/git_helper.py --exclude-file <exclude file> save-patch <patch>`
+  and, once it succeeds, the same with `restore` (`L-python`). If either fails, stop with its
+  error, keep the record, and say how to carry on. After a failed `save-patch` the tree is
+  untouched: fix the cause and rerun the set-aside, or tell the user to commit, stash or discard
+  the files by hand and end the run with the record deleted. After a failed `restore` the patch
+  is saved at its path and some files may be restored: name the patch, and the user inspects or
+  applies it by hand (`git apply`), or fixes the cause and reruns `restore`. The patch is
+  `<git dir>/nfx/patches/<record name>.patch` (`<change slug>` when there is no record). Name the
+  patch. When `save-patch` lists no files (nothing uncommitted under the *Touchpoints*), say
+  "nothing was set aside", name no patch and skip the `restore`. Either way, list the uncommitted files left in the tree as the user's. A file outside the
+  *Touchpoints* is never restored or put in the patch.
+- **In the main checkout, when the user drops a run or a record names a run that no longer
+  runs:** delete the record. The working tree is the user's to commit, stash or discard; say so,
+  and touch nothing.
 - **In a worktree:** ask the user whether to keep its work. *Keep* commits the worktree's changes on
   its branch, less transient files (in the worktree, `git add -- <paths>`, then
   `git commit -m "Set aside: <change name>" -- <paths>`),

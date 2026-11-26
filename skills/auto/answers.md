@@ -1,8 +1,7 @@
 <!-- Spec: auto-answers. Behaviour changes go through it. -->
 # Auto run: the user's answers
 
-Read by `/nfx:auto answer`, in an interactive session. It reads `../implement/milestone-run.md`'s
-rules above `milestone-start.md`'s M0 (*Names*, *The list*, the answerer's options, brief and verdict handling, the
+Read by `/nfx:auto answer`, in an interactive session. It reads `../implement/milestone-run.md`'s rules (*Names*, *The list*, the answerer's options, brief and verdict handling, the
 report file, the run's own files), `../implement/milestone-answers.md` (M11),
 `../implement/build-loop.md` (at M11), `../spec/auto.md` (the auto report's layout),
 `../spec/SKILL.md` (its update mode) and `../spec/lifecycle.md` (`L-lint`), then the
@@ -86,7 +85,7 @@ first, then merge** besides when a failed human check was sent to planning (belo
 records only that it was asked.
 
 *Merge it* is M11's *complete it*, with these differences: no milestone-done condition
-(`L-milestone-built`) applies and no milestone heading is deleted from an index (its step 3 is
+(`L-milestone-built`) applies and no milestone heading is deleted from an index (its step 4 is
 dropped). In order:
 
 1. No **M** or **D** item may be open and every **W** item must be answered (one answered *for
@@ -102,8 +101,17 @@ dropped). In order:
 4. Record the follow-ups still unrecorded, as *complete it* does, and commit them on the run
    branch.
 5. `git switch <base>`, the base branch being the name before ` @ ` in the report's **Base:**
-   line, noting its commit, and `git merge --no-ff` the run branch. A conflict stops here and
-   comes to the user.
+   line, noting its commit, and `git merge --no-ff` the run branch. On a conflict, tell the user
+   that the base branch is checked out mid-merge, list the conflicted files, and say the run
+   branch and its folder are intact. Offer two ways on: resolve the files and commit the
+   merge, then say so; or abort. Once the user says the merge is committed, check that the
+   base's `HEAD` is a merge commit whose second parent is the run branch's tip and that no
+   merge is in progress, then carry on from step 6 (a failed verification there still resets
+   to the commit noted here); a check that fails says what it found and waits again. Never
+   resolve, commit or abort the merge on your own. On abort, run `git merge --abort` and
+   end, saying the base is back where it was and the run branch and folder are intact, and
+   giving `/nfx:auto answer` to complete it later. This holds in the same session only; a
+   later session starts the answers command afresh.
 6. Verify the merged result (the base may have moved since the run). A failure undoes the merge
    (`git merge --abort` before it is committed, else reset the base branch to the commit noted
    in step 5, which is before anything is pushed) and comes to the user.

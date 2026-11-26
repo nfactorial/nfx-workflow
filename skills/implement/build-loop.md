@@ -15,9 +15,8 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
    Files the project's CLAUDE.md says to keep out of commits don't count: note them as
    transient. Nor do changes under the documents folder's `exploration/` and `design/`,
    including ones that appear during the run (a `/nfx:mockup` session may pause or settle
-   beside it): note them as foreign. Write the transient and foreign files, one repo-relative
-   path per line (a folder ends in `/`), to the run's exclude file in the scratchpad, always
-   written (an empty file when there are none); extend it when a file turns out to be one.
+   beside it): note them as foreign. Write the transient and foreign files to the run's exclude
+   file (`run-records.md`'s), always written; extend it when a file turns out to be one.
    Then read `run-records.md`. If there are other uncommitted or untracked
    changes, a live record names this checkout, or a `milestone/…` branch is checked out, the
    checkout is busy: follow `worktree.md`'s *Is the checkout busy?*. It either stops, raising

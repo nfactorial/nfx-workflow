@@ -14,7 +14,7 @@ feature's index has milestones, [milestones.md](milestones.md) and `runs.md` too
   open question still undecided, and record values tuned during the human check in its
   *Tunables*. A rejected assumption sends the change back to `draft`. If it goes back to
   `draft` instead of being folded, record the run's follow-ups now, as the fold would, and end
-  its run if it has a run record (`/nfx:implement`'s `worktree.md`, *End a run without a fold*).
+  its run as `/nfx:implement`'s `worktree.md`, *End a run without a fold*, says.
 - **Folding a built change**, only after the user confirms its human check (`L-fold`): follow
   the procedure below.
 - **After tuning:** record the final values in the body's *Tunables* and fold the tuning
@@ -23,7 +23,8 @@ feature's index has milestones, [milestones.md](milestones.md) and `runs.md` too
 `/nfx:spec`'s step 4 report then gives, after a fold or a change sent back to `draft`, every
 follow-up by its ID, one line each, with where it went
 (`F1 → core/README.md › Not yet planned`) or `dropped by you`: every **F** ID from the run
-appears. After it committed a fold, it suggests `/clear` before implementing the next one.
+appears. A change sent back to `draft` also has the patch it saved named there, or "nothing was set aside". After it
+committed a fold, it suggests `/clear` before implementing the next one as `L-commit-ask` allows.
 
 ## Rules `L-fold`
 

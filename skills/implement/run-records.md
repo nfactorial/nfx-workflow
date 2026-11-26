@@ -34,3 +34,8 @@ spec). It holds:
 - **It goes when the run ends:** the fold deletes it after its commit (`worktree.md`'s
   *Finish the worktree*, or `fold.md` step 8 in the main checkout), and `worktree.md`'s *End a
   run without a fold* deletes it otherwise.
+
+**The exclude file** is a file in the scratchpad that lists one repo-relative path per line, a
+folder ending in `/`; `git_helper.py --exclude-file` reads it as the files that are not the
+run's. A run that uses one writes it, an empty file when nothing goes in it. What goes in it is
+stated where each one is written.

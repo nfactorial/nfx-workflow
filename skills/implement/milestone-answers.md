@@ -2,31 +2,40 @@
 # A milestone run: the user's answers (M11)
 
 Read by a session started with `/nfx:implement <feature> Milestone <name> answers`, which
-reads `milestone-run.md`'s rules (everything above `milestone-start.md`'s M0), then the report file, and none of M0
+reads `milestone-run.md`'s rules, then the report file, and none of M0
 to M10. Read by a milestone run when, after M10, the user asks for the walk-through in the run's own
 session, and only then. M0 to M4 are in `milestone-start.md`, M5 in `milestone-build.md`, M6 to
 M9 in `milestone-end.md`, and M10 in `milestone-report.md`. "Step N" means a step of `build-loop.md`, which a later session reads at M11.
 
 M11. **The user's answers**, by ID, in this session or a later one: read the report file first, and
     record each answer in it.
+    - **The run's exclude file is written before the walk-through.** M11 writes it at its start
+      (the run's, in the session's scratchpad, in `run-records.md`'s format),
+      listing step 0's foreign and transient files (`build-loop.md`), the paths the report file
+      records as the user's, and every other file uncommitted or untracked when the session
+      starts, whatever its folder: the run left a clean tree at M10, so those are the user's. In
+      the run's own session after M10, the run's exclude file is extended with them instead.
+      Every restore and patch of M11 uses it, and its commits name only the paths `own-files`
+      lists with it, so a restore never deletes the user's files.
     - **The walk-through.** In the answers session, or when the user asks for it in the run's own
       session after M10, ask the user each open item as an AskUserQuestion question, up to 4 per
-      call, in this order:
-      **W** items, **M**, the open items the answerer didn't decide (**D**,
-      **T**, **R** and **F**: those it parked, gave no verdict for or never saw, such as the **D**
-      items M9 adds and the items the tidy round left on the list), then each change's **H**
-      item, then the milestone check. A change waiting on a parked item is asked straight
-      after that item. A decided fix the run couldn't make is reopened,
-      so it is asked. The done, left and decided-for-you items are not asked: they stand
-      unless a reply vetoes one by its ID (`2.d1 veto: <answer>`). Each question's header is its ID, and its text
-      stands on its own, since the user answers it without the report in view: the change it
-      concerns, then from the item's context what was found, what the code does now and why it
-      matters, then what is asked. When a context is missing or too thin to say that, read the
-      code and spec it cites before asking. Its first option is your recommendation, labelled
-      "(Recommended)" and described "Decision: <what it does>", then why you recommend it; every
-      other option's description says what it does and what it costs. The others are the rest
-      of its set below. `preview` holds the finding or code it concerns when that is clearer
-      than prose. Items that share one cause are one question.
+      call, in this order: **W** items, **M**, the open items the answerer didn't decide (**D**,
+      **T**, **R** and **F**: those it parked, gave no verdict for or never saw, such as the
+      **D** items M9 adds and the tidy round's leftovers), then each change's **H** item, then
+      the milestone check. A change waiting on a parked or sent-back item is asked straight after
+      that item; one waiting on a **D** item the answerer decided with a choice that goes to
+      planning is asked with the **W** items, naming the decided item and the *Not yet planned*
+      line it wrote, recommending *back to `draft`*. The decided item is not asked. A decided fix
+      the run couldn't make is reopened and asked. The done, left and decided-for-you items are
+      not asked: they stand unless a reply vetoes one by its ID (`2.d1 veto: <answer>`). Each
+      question's header is its ID, and its text stands on its own (the user has no report in
+      view): the change it concerns, then from the item's context what was found, what the code
+      does now and why it matters, then what is asked. When a context is missing or too thin to
+      say that, read the code and spec it cites before asking. Its first option is your
+      recommendation, labelled "(Recommended)" and described "Decision: <what it does>", then
+      why; every other option's description says what it does and what it costs. The others are
+      the rest of its set. `preview` holds the finding or code when that is clearer than prose.
+      Items that share one cause are one question.
 
       | Item | Options |
       |---|---|
@@ -89,24 +98,5 @@ M11. **The user's answers**, by ID, in this session or a later one: read the rep
     - **Send it back:** once every **W** item is answered and every line the
       answers wrote under the milestone is planned,
       `/nfx:implement <feature> Milestone <name>` again (M2's re-run).
-    - **Complete it**, when the user says so. Completing is the user's confirmation of the milestone check.
-      Before anything else:
-      - The milestone must be done (`L-milestone-built`): else say which line, change or spec
-        is left, and wait. A change left unfolded (M9) needs a send-back, which only folds it.
-      - No **M** or **D** item may be open: else list them and wait, unless the user overrides each
-        one by its ID (`m2 ship anyway`). Record each override in the report file.
-      - If the user's answers changed the code since M8, run the full verification once; a failure is
-        a must-fix for an implementer, then a fix check (step 8). A failure still left after
-        that stops the completion, as an open **M** item.
-
-      Then:
-      1. Record the follow-ups still unrecorded, the ones the user left unanswered, which are kept,
-         as `L-findings` says, under *Later* or a later milestone (`L-milestone-found`), and
-         commit them on the branch.
-      2. Switch to the base branch the report names and `git merge --no-ff` the milestone
-         branch. A conflict stops here and comes to the user.
-      3. Delete the milestone's heading and `Check:` line from the index (`L-milestone-built`) and
-         commit that.
-      4. Push the base branch, as `L-commit-ask` says.
-      5. Delete the report, its patch files and the milestone branch. List its side branches
-         and delete each one the user doesn't keep.
+    - **Complete it**, when the user says so (completing is the user's confirmation of the milestone check): read
+      `milestone-complete.md` and follow it.

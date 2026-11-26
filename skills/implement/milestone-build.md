@@ -56,7 +56,7 @@ M5. **Each change, in order:**
         added to the report file as a fix since the change's commit. If the batch still fails,
         restore the tree to the change's commit and reopen every item in the batch (M7).
       - The changes its verdicts make wait (`L-milestone-run`) are skipped by M5's first bullet,
-        and the walk-through (M11) asks each straight after the item it waits on.
+        and the walk-through asks each of those changes (M11 says where).
       - An item with no verdict stays for M6b: the changes blocked by this one are built, and
         M6b gives the item to the answerer.
     When the last change has been answered, or set aside or left waiting, the build session hands off:
@@ -67,7 +67,8 @@ M5. **Each change, in order:**
       with the feature and milestone as this run was given them (and `deep` if it was), started
       from the repo root, its input empty and its output written to
       `<git dir>/nfx/milestone-<feature>-<slug>.end.log` (`<command>` and `<log>` below):
-      - Bash tool: `<command> < /dev/null > "<log>" 2>&1`.
+      - Bash tool: `MSYS_NO_PATHCONV=1 <command> < /dev/null > "<log>" 2>&1` (the variable is set for
+        this command alone, never exported: Git Bash otherwise rewrites the leading `/nfx:` argument).
       - PowerShell tool: `$null | <command> *> "<log>"`.
     - End this turn with a message that names the log, says this session wakes when the end
       session finishes, and says that closing this console stops the end session, and that
@@ -79,7 +80,7 @@ M5. **Each change, in order:**
       is working there.
     - When the end session exits, read only the report file, and the log only when the report does not record M10. When it records M10, give the end
       session's summary as the report gives it, name the report file, and offer the answers:
-      here by item ID, or with `/nfx:implement <feature> Milestone <name> answers` in a new
+      here by item ID (then read `milestone-answers.md` and follow it), or with `/nfx:implement <feature> Milestone <name> answers` in a new
       session (recommended). Do not start the answers yourself. When it does not record M10, say
       the end session stopped, show the last lines of the log, and name the command that resumes
       it.
