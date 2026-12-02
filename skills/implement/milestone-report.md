@@ -55,7 +55,10 @@ M10. **Report**, in the chat and in the report file: copy this skeleton and fill
     recommendation and an **F** item is kept; and a part with no items is left out, with no
     heading and no "none" (the verdicts, the `Run:` line and *Next steps* are always given).
     What fills each part:
-    - *To read:* one line per change, with its outcome. **Done for you**: each item the tidy
+    - *To read:* one line per change, with its outcome, and under it that change's reviewer
+      *Older guesses*, when not empty (one line per guess as a single run's report shows it, then
+      `/nfx:spec trail <spec path>`, written whole), with no item ID; the answerer is never given
+      them. **Done for you**: each item the tidy
       round closed, and the folds' consistency edits. **Auto-accepted**: the assumptions and
       deviations the reviewer accepted; the user can veto one (`2.a1 veto`). **Left as is**: the items
       recommended *leave* and not referred; the user can still ask for one (`2.t4 fix`). The `Run:`

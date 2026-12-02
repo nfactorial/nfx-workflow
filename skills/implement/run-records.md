@@ -2,9 +2,9 @@
 # Run records
 
 How a single-change run records itself so other runs see it: where the records live, what one
-holds, when a record is live, and when it goes. `build-loop.md` step 0 and `../spec/fold.md`
-steps 0 and 8 send you here; a milestone run reads it only for the check `milestone-start.md` M1
-makes. A change with a `Repo:` line writes no record and never takes a worktree. `worktree.md`
+holds, when a record is live, and when it goes. `build-loop.md` step 0, `report.md` (the
+`guesses` key) and `../spec/fold.md` steps 0 and 8 send you here; a milestone run reads it only
+for the check `milestone-start.md` M1 makes. A change with a `Repo:` line writes no record and never takes a worktree. `worktree.md`
 holds the rest, read only when the checkout is busy, a worktree is made or finished, or a run
 ends without a fold.
 
@@ -23,7 +23,7 @@ spec). It holds:
  "main": "<absolute path of the main checkout>"}
 ```
 
-- **Write it** once step 1 has picked the change and `run-check.md` has
+- **Write the record** once step 1 has picked the change and `run-check.md` has
   passed: in the main checkout with `checkout` equal to `main`, or in the worktree once it
   is made.
 - **A record is live** while its `checkout` exists. Before reading the records, delete each
@@ -34,6 +34,12 @@ spec). It holds:
 - **It goes when the run ends:** the fold deletes it after its commit (`worktree.md`'s
   *Finish the worktree*, or `fold.md` step 8 in the main checkout), and `worktree.md`'s *End a
   run without a fold* deletes it otherwise.
+
+A run record also holds `guesses`: one entry per guess the fold will write (`L-assumed`), each
+`{"spec", "item", "gist", "who", "reason"}`, written when the report is given and rewritten when
+the user's reply settles an item, so a fold in a later session finds them. It is absent in a record
+written before this key existed, and the fold then writes what the session knows, `as built` where
+it knows no decision.
 
 **The exclude file** is a file in the scratchpad that lists one repo-relative path per line, a
 folder ending in `/`; `git_helper.py --exclude-file` reads it as the files that are not the

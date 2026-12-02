@@ -1,7 +1,7 @@
 ---
 name: spec
-description: Plan a spec - create a thing's spec, add or plan a pending change, fold in answers, implementer assumptions or tuned values, fold a built change into the body, convert an old-format spec, audit specs against the code or each other - and report which specs and changes are ready to implement, or what to do next across a folder of specs (status). Use when the user asks to write, create, plan, update, revise, convert, audit or bring a spec up to date.
-argument-hint: "[status | audit [interfaces] | outline] [spec-path [change name] | feature-folder [Milestone <name>] | feature or thing name]"
+description: Plan a spec - create a thing's spec, add or plan a pending change, fold in answers, implementer assumptions or tuned values, fold a built change into the body, convert an old-format spec, audit specs against the code or each other - and report which specs and changes are ready to implement, or what to do next across a folder of specs (status), or list the guesses behind a spec, folder or code file (trail). Use when the user asks to write, create, plan, update, revise, convert, audit or bring a spec up to date.
+argument-hint: "[status | trail | audit [interfaces] | outline] [spec-path [change name] | feature-folder [Milestone <name>] | feature or thing name]"
 ---
 <!-- Spec: spec-skill. Behaviour changes go through it. -->
 
@@ -14,6 +14,8 @@ Read `workflow.md` first.
   the cross-spec review. Follow `audit.md`.
 - A path to an existing spec → **update** it; a change name after it names the pending change.
 - `status`, optionally with a folder → the **status report**: follow `status.md`, not the steps.
+- `trail` and a spec path, a spec ID, a feature folder or a code file → the **assumption trail**:
+  follow `trail.md`, not the steps; it reads `guesses.md` and no other rule file.
 - A folder with no `README.md` and no `.md` file directly in it → the status report too.
 - A feature folder (its `README.md` index) → plan its next change or spec, or update the index;
   with `Milestone <name>` after it, plan that milestone's lines as a set (`L-just-in-time`),

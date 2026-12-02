@@ -85,6 +85,11 @@ project that uses `docs/` is followed.
 - A quick fix, a by-eye tweak or a cleanup that makes a spec body claim false updates that body
   in the same commit, written as if it had always been so, and the spec counts as touched
   (`L-touched`).
+- When the cause is a spec statement, run the assumption trail for that spec
+  (`<python> <rules folder>/scripts/trail.py --standing <spec id>`, with the Python command chosen as
+  the *Python* rule below says). If the statement
+  began as a standing guess, the fix commit ends with `Overturned: <handle>` (`L-assumed`), read
+  from `guesses.md`.
 - Work needing more than a body correction (a new requirement, an interface another thing
   relies on) is not a quick fix: it is a pending change.
 - When the spec is old-format, the correction is reported instead, and waits for its

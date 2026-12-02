@@ -129,6 +129,12 @@ into the answers' fix batch before the merge, as M11's fixes do. One that change
 says is sent to planning (below), and the merge question then also offers the revert option
 above.
 
+## Guesses settled
+
+The answers session reads `../spec/guesses.md`. A veto or an acceptance of an item already
+folded adds `Overturned:` or `Confirmed:` with its handle to the commit that acts on it, as M11
+does (`L-assumed`).
+
 ## Work sent to planning
 
 Each is written down as a *Not yet planned* line (`T-not-yet`) with its item ID, as M11 says,

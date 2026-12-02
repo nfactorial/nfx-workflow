@@ -84,8 +84,12 @@ M9. **Fold, once.** Spawn one `nfx:spec-folder` agent to fold every change commi
       set aside or waiting, its **W** item gets the reason and the recommendation to go back to
       `draft`, and no **D** item is added.
     - Commit the folds as one commit on the branch, with a `Spec:` trailer per spec edited and
-      a `Spec-Change:` trailer per change folded. Just before it, write the answers the answerer
-      recorded (M5, M6b) as sending work to planning, each as a *Not yet planned* line as *Writing a verdict* (`milestone-run.md`) says, and commit them with it. Write the follow-ups the answerer decided
+      a `Spec-Change:` trailer per change folded.
+      M9 reads `guesses.md`: the commit also carries the `Assumed:` trailers `L-trailers` and
+      `L-assumed` give a fold, one per guess of every change from the report file, each after its
+      change's `Spec-Change:` line. Just before it, write the answers the
+      answerer recorded (M5, M6b) as sending work to planning, each as a *Not yet planned* line
+      as *Writing a verdict* (`milestone-run.md`) says, and commit them with it. Write the follow-ups the answerer decided
       (a **T** or **R** item decided *follow-up*, an **F** item decided *keep*) too, as
       `L-findings` says, under *Later* or a later milestone (`L-milestone-found`), never under
       this milestone's heading, whatever a verdict's reason says, and commit them with it. An **F** item recommended *plan into this

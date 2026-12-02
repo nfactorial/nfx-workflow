@@ -77,8 +77,9 @@ are in it too, each naming auto mode, and no other file holds a list of its own.
 - Follow-ups are recorded by the run's fold (M9, or auto build's fold), each as soon as the run
   or the user decides to keep it, rather than by each change's fold (`L-findings`).
 - A change's code commit carries its `Spec:` and `Spec-Change:` trailers, ahead of its fold,
-  and a fix commit carries a `Spec:` trailer for each spec whose change it fixes
-  (`L-trailers`).
+  and a fix commit carries a `Spec:` trailer for each spec whose change it fixes,
+  and the run's fold commit carries an `Assumed:` trailer for every guess of every change it
+  folds, `as built` for one with no decision yet (`L-trailers`, `L-assumed`).
 - In auto mode alone, a session outlines a feature into milestones without being asked
   (`L-milestone-ask`).
 - In auto mode alone, the only branches a session merges or deletes are its own side branches

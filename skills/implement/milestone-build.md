@@ -39,7 +39,10 @@ M5. **Each change, in order:**
     - **Collect** the change's items for the list, and append its outcome and items to the
       report file, with each waiting item's context from the implementer's and reviewer's
       reports, and what M10's `Run:` line gives of it: its fix rounds and what triggered them,
-      any round limit hit, the transient files ignored, and anything else that slowed it. Carry
+      any round limit hit, the transient files ignored, and anything else that slowed it.
+      For each assumption and deviation it keeps its item ID, the statement, the reviewer's triage
+      with its reason, and the answerer's verdict with its reason, since M9 reads them for the
+      fold's `Assumed:` lines (`L-assumed`). Carry
       forward in your own context only the list and each change's one-line outcome: the
       contexts live in the report file.
     - **Answer** the change's items, before the next change starts. Gather its open items that

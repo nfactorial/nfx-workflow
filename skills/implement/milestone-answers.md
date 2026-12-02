@@ -75,6 +75,11 @@ M11. **The user's answers**, by ID, in this session or a later one: read the rep
       Never one item at a time. A fix that would make a spec false is
       not in the batch: it is planned (next bullet). Commit the batch on the branch, with the
       `Spec:` trailers of the specs it concerns.
+    - **Guesses settled.** M11 reads `../spec/guesses.md`. A veto of an item folded at M9 adds
+      `Overturned: <handle>` to the commit that acts on it, and an answer accepting an item
+      folded `as built` adds `Confirmed: <handle>`, the handle being M9's fold commit and the
+      item's ID (`L-assumed`: `Overturned: e403f44 2.A1`). The trailer goes on the commit the
+      answer already makes, and on an empty commit only when it makes none.
     - **Work sent to planning is written down before the session ends.** A vetoed assumption
       or deviation, a fix that changes what a spec says, an **M** item answered *plan*, a **D**
       item whose choice changes what a spec says, and an **F** item answered *plan into this

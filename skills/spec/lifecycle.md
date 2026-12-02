@@ -149,6 +149,8 @@ Read each when the work needs it, as named here; rule IDs are cited the same way
 - [feedback.md](feedback.md) (`L-feedback`, `L-assumption`, `L-triage`, `L-accepted`,
   `L-deviations`, `L-findings`): read for the reviewer's triage, a milestone run and auto build,
   and `/nfx:spec` folding an implementation's report.
+- [guesses.md](guesses.md) (`L-assumed`): read to fold a change, by a milestone run and auto build
+  at their fold, and to confirm or overturn a guess.
 - [terms.md](terms.md) (terms and report item letters): read to plan a change or a
   milestone, for auto mode, and for a milestone run and auto build.
 - [folders.md](folders.md) (`T-folders`, `T-feature`, `T-area`, `T-index`): read to create, place

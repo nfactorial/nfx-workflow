@@ -5,9 +5,10 @@ The fold's rules, and how a built change is folded into its spec's body by them 
 An unattended run's fold agent follows it at the run's end, for every change of the run at
 once, with the differences the block before step 0 gives. The other rules it cites are in
 [template.md](template.md), [lifecycle.md](lifecycle.md), [feedback.md](feedback.md),
-[later-work.md](later-work.md) (it records follow-ups, `T-not-yet`) and [runs.md](runs.md),
-beside this file: read the first four in full if they aren't in your context, and, when the
-feature's index has milestones, [milestones.md](milestones.md) and `runs.md` too.
+[later-work.md](later-work.md) (it records follow-ups, `T-not-yet`), [guesses.md](guesses.md) (the
+`Assumed:` trailers, `L-assumed`) and [runs.md](runs.md), beside this file: read the first five
+in full if they aren't in your context, and, when the feature's index has milestones,
+[milestones.md](milestones.md) and `runs.md` too.
 
 `/nfx:spec` reads this file at its step 3 in three cases:
 - **After an implementation:** fold in the assumptions (`L-accepted`), settle any deviation or
@@ -110,11 +111,14 @@ Values are tuned during the human check (`L-tweak`) or in a main-session change 
    (`L-milestone-found`). One the user has planned now is shaped and agreed as in `/nfx:spec`'s
    step 2. A line changes nothing else in the document it goes in (`L-edit-touched`).
 7. **Lint** every spec and index the fold edited, as `L-lint` says.
-8. **Commit and push** the fold together with the code, with its trailers (`L-trailers`), once
-   every follow-up is recorded or dropped, as `L-commit-ask` says. When it says to wait, tell
-   the user what is waiting instead. Commit by path: the change's code and the documents the
-   fold edited (`git add -- <paths>`, then `git commit -- <paths>`), so foreign and transient
+8. **Commit and push** the fold together with the code, with its trailers (`L-trailers`,
+   `L-assumed`), once every follow-up is recorded or dropped, as `L-commit-ask` says. When it says
+   to wait, tell the user what is waiting instead. Commit by path: the change's code and the
+   documents the fold edited (`git add -- <paths>`, then `git commit -- <paths>`), so foreign and transient
    files stay out even when something else staged them.
+   The `Assumed:` lines come from the run record's `guesses` (`/nfx:implement`'s `run-records.md`),
+   or, with no run record, from the change's Assumptions and Deviations as the report and the
+   user's answers in this session left them.
    The change may have a run record (`/nfx:implement`'s `run-records.md`). On an
    `implement/…` branch in a worktree, follow `/nfx:implement`'s `worktree.md`, *Finish the worktree*,
    which deletes it. Otherwise delete it once committed: `<common dir>/nfx/runs/<record name>.json`, where

@@ -21,10 +21,14 @@ Give, in this order:
 - the implementer's summary and reading map
 - **Cleaned up:** the leftovers you applied in the loop (`build-loop.md` step 6), one short line each with file:line.
 - **Auto-accepted:** the assumptions the reviewer accepted, and the deviations it accepted
-  under `L-deviations`'s exception, one short line each. The user can veto one (`a2 veto`); the rest
-  are folded as `L-accepted` says.
+  under `L-deviations`'s exception, one short line each, with the reviewer's one-line reason
+  beside the item. The user can veto one (`a2 veto`); the rest are folded as `L-accepted` says. Each item's ID, statement and reason go
+  to the run record's `guesses` (`run-records.md`).
 - **Left as is:** should-fix and nit items the reviewer recommends leaving and didn't refer
   (preferences, harmless nits), one short line each. The user can still ask for one (`t4 fix`).
+- **Older guesses:** the reviewer's *Older guesses*, when not empty, one line per guess (handle,
+  gist, who accepted it, file:line, relies on / changes), then: the user may confirm or overturn
+  one with `/nfx:spec trail <spec path>`, written whole. It has no item ID and takes no answer.
 - the final build verdict (which modes and tests ran, and what didn't) and review verdict,
   including the reviewer's coverage verdict
 - one line: `Run:` the fix rounds and what triggered each, whether the limit was hit,

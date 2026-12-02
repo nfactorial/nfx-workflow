@@ -14,6 +14,8 @@ unattended run does differently is `L-unattended`'s, in [runs.md](runs.md)):
 - **satisfied**: a *Blocked by* that no longer holds its work back (`L-built`).
 - **done**: a milestone ready for its milestone check (`L-milestone-built`).
 - **confirmed**: a milestone whose milestone check the user has confirmed.
+- **guess**: an assumption, or a deviation that changes behaviour, folded into a body without
+  the user having stated it first (`L-assumed`).
 - **human check**: the user's check in a change's *Done when*.
 - **milestone check**: a milestone's `Check:` line.
 - **fix check**: the reviewer's narrow pass over a fix round after the report
