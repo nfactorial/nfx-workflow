@@ -48,8 +48,9 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
      deep, spawn it with `model: "opus"` and `effort: "high"`; otherwise pass no model or
      effort, and it runs as its definition says.
    - **Review:** `light review` spawns every `nfx:spec-reviewer` with `model: "sonnet"` and
-     `effort: "medium"`, and uses `/code-review low`. `full review` spawns it as its
-     definition says, with `/code-review` at the level the project names, or `medium`.
+     `effort: "medium"`. `full review` spawns it as its definition says. `/code-review` runs
+     at `high` for a deep change, otherwise at the level the project names, or `medium`;
+     never below `medium`.
    - **Re-reviews** (step 6) always spawn `nfx:spec-reviewer` with `model: "sonnet"` and
      `effort: "high"`.
    - **Fix checks** (step 8) always spawn `nfx:spec-reviewer` with `model: "sonnet"` and

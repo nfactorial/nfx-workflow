@@ -64,8 +64,7 @@ The next steps: the human check must test the code that will be committed, so an
 that can still change the code comes first:
 1. If the project's CLAUDE.md requires other reviews before a commit (e.g. `/code-review`),
    they come next, with their findings settled. For `/code-review`, give the command with
-   the level `build-loop.md` step 2 chose, because a bare one reuses whatever level the user typed last; `low` also
-   suits a change that is mostly data, docs or config. The user can change it. When their findings are settled, give each one outside this
+   the level `build-loop.md` step 2 chose, because a bare one reuses whatever level the user typed last. The user can change it. When their findings are settled, give each one outside this
    change the next free **F** ID, as a follow-up.
 2. Then the change's human check from its "Done when", in the worktree when the run has
    one (give its absolute path), giving any file it needs as an

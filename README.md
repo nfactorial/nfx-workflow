@@ -416,7 +416,7 @@ work it is needed for:
 
 ## Updating and feedback
 
-This is version 1.3.0. Update with `/plugin marketplace update nfx-workflow`, or remove the plugin with
+This is version 1.4.0. Update with `/plugin marketplace update nfx-workflow`, or remove the plugin with
 `/plugin uninstall nfx@nfx-workflow`. Questions, bugs and ideas are welcome as
 [GitHub issues](https://github.com/nfactorial/nfx-workflow/issues).
 

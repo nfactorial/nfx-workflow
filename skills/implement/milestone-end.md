@@ -10,7 +10,7 @@ has read, and M5 in `milestone-build.md`. "Step N" means a step of `build-loop.m
 
 M6. **End reviews.** Run the reviews the project's CLAUDE.md requires before a commit, once,
     over the branch from the base, or on a re-run from the commit the last run ended at (for
-    `/code-review`, the level a full review would use if any change had one, otherwise `low`).
+    `/code-review`, `high` if any change was deep, otherwise the level the project names, or `medium`).
     Their findings go on the list as **R** items, each naming the change it concerns, with
     your recommendation (fix, leave or follow-up) and whether `L-triage` would refer it. An R
     item that repeats an item already on the list is merged into it.
