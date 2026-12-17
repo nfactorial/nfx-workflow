@@ -84,7 +84,8 @@ Stop when the agenda is resolved or the user calls time. Then report:
 1. **Content updates** for the design doc (the foundation entries among them) and spec, and
    any **technical choices** with their options and reasoning for the technical doc.
 2. **Still open:** each with the specs and pending changes it affects.
-3. **Next step:** usually `/nfx:spec` to fold the answers in and promote changes (or new specs)
+3. **Next step**, as a command written whole with its paths (`/nfx:spec documents/specs/x
+   Safe completion`): usually `/nfx:spec` to fold the answers in and promote changes (or new specs)
    to `ready`; or a
    technical doc first, when real technical choices were reasoned; or a spike.
 

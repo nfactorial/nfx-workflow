@@ -117,7 +117,8 @@ pending change, from their headers and headings:
 | *spec, or "spec › change"* | *draft / ready / built* | *Sonnet / deep / main session only; full / light review* | *one line* | *unanswered question, blocking spec or change, old-format, missing touchpoint or `Repo:` line, asset work, or none* |
 
 A built spec's own row has no Delegation. End with the next change or spec to implement
-(`/nfx:implement <spec-path> [<change name>]`), or the planning it still needs. Give that
+(`/nfx:implement <spec-path> [<change name>]`), or the planning it still needs as its
+`/nfx:spec` command, written whole as `workflow.md` says; with neither, say no work is left. Give that
 command, and the fresh session before it, only as `L-commit-ask` allows the handoff;
 otherwise say what is uncommitted and what must happen to it, or the blocker to finish
 first. Work made

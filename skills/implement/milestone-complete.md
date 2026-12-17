@@ -59,3 +59,9 @@ session or in the run's own session, and only then. "Step N" means a step of `bu
   5. Push the base branch, as `L-commit-ask` says.
   6. Delete the report, its patch files and the milestone branch. List its side branches
      and delete each one the user doesn't keep.
+  7. Report what was merged, committed, pushed and deleted, and end with the next step, as a
+     command written whole (`workflow.md`'s rule on suggested commands): the index's next
+     milestone, if it has one, ready to run (`/nfx:implement documents/specs/engine Milestone
+     One schema`), in a new session after `/clear`; else the next `ready` change or spec the
+     index orders, as its own `/nfx:implement` command; else `/nfx:spec status <the index's
+     folder>`, saying no work is ready. Never end on a milestone's or change's name alone.
