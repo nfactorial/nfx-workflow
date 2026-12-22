@@ -6,8 +6,9 @@ Read by `/nfx:spec` for `status [<folder>]`, and for `<folder>` when the folder 
 planned as a feature folder instead (SKILL.md). The report answers "what does the user do next?": it
 lists the pending work by feature and recommends one step. It reads and reports only: it edits,
 lints and commits no document, runs nothing it recommends, skips SKILL.md's steps 1 to 4
-(no gathering, no table), and reads no rule file (not `template.md`, `lifecycle.md` or
-`milestones.md`): status mode's groups hold everything it reports.
+(no gathering, no table). It reads no rule file but `workflow.md`, which `SKILL.md` reads first on
+every path: not `template.md`, `lifecycle.md` or `milestones.md`, because status mode's groups hold
+everything it reports.
 
 **The folder.** With no folder given, it is `documents/specs`, else `docs/specs`; when neither
 exists, ask for one.

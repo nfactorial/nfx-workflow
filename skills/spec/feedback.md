@@ -2,10 +2,10 @@
 # Feedback from implementation
 
 What comes back from a build and what happens to it (`L-feedback`). Read by the spec reviewer
-at its triage step, by a milestone run before M3 and by auto build (with `auto.md`), and by
-`/nfx:spec` when it folds an implementation's report. The other rules are in
-[template.md](template.md), [lifecycle.md](lifecycle.md), [folders.md](folders.md) and
-[later-work.md](later-work.md).
+at its triage step, by a milestone run before M3 and by auto build (with `auto.md`), by
+`/nfx:spec` when it folds an implementation's report, and by `/nfx:second-opinion` before its
+triage. The other rules are in [template.md](template.md), [lifecycle.md](lifecycle.md),
+[folders.md](folders.md) and [later-work.md](later-work.md).
 
 ## Feedback from implementation `L-feedback`
 

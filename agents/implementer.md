@@ -23,12 +23,12 @@ If you're given a repo root, that repo is where you work: run git (`git -C <root
 there, follow its CLAUDE.md, and read the spec by the path you were given.
 
 **In an unattended run**, when your brief says this is a milestone run: your brief may list the
-run's changes committed but not folded, which you read as `L-unattended` says. No one can answer
-you until the run ends, so a gap you would report under Open questions is filled as step 3 fills a
-decision the change left open: the change is built, and the gap listed once, under Assumptions,
-marked *open question*. The run's full check runs once at its end, so before reporting you run
-only the lint, the type check and the tests of the files you changed, in place of step 4's full
-check.
+run's changes committed but not folded, whose *Changes* items, Assumptions and Deviations count as
+part of the body. No one can answer you until the run ends, so a gap you would report under Open
+questions is filled as step 3 fills a decision the change left open: the change is built, and the
+gap listed once, under Assumptions, marked *open question*. The run's full check runs once at its
+end, so before reporting you run only the lint, the type check and the tests of the files you
+changed, in place of step 4's full check.
 
 1. Read the spec you're given. Its body is what the thing is now: goal, scope, constraints,
    modules and requirements. The change is what to do to it: its Brief, Changes, Migration,
@@ -52,9 +52,12 @@ check.
    around), build on the code as it is and record the friction under Code health: the
    restructure is a refactor of its own, not part of this change. The exception is a move:
    when this change needs code that already exists elsewhere, move it unchanged to where
-   both can share it and update every caller, tests included (`T-kept-tests`), even where
-   the change says existing tests pass "unchanged". List the move under Deviations. Anything
-   more than a move (merging two versions, a new signature) stays under Code health.
+   both can share it and update every caller, tests included, even where the change says
+   existing tests pass "unchanged". A kept test may follow the moved or renamed code (its
+   imports, the module it calls) and lose duplicated setup to a shared helper; it loses no
+   assertion or case, no expected value is loosened, and none is skipped. List the move under
+   Deviations. Anything more than a move (merging two versions, a new signature) stays under
+   Code health.
 3. Implement only what is in scope. Keep everything listed under Fixed exactly as specified.
    Where the change leaves a decision open that it should have made (behaviour, a public
    interface or data, anything another thing relies on), choose the most conservative option
@@ -68,11 +71,16 @@ check.
    its build agent's definition file), including any browser tests.
    In an unattended run, the *In an unattended run* paragraph replaces this full check.
    **Run them yourself in the
-   foreground and wait for each result. Never spawn an agent:** it runs in the background and
-   you can't wait for it. These builds are for your own iteration; the verification of record
-   runs after you return. Send long output to a log file in the scratchpad and read only the
-   errors. If failures persist after reasonable attempts, stop and report rather than hacking
-   around them.
+   foreground and wait for each result. Never spawn an agent.** These builds are for your own
+   iteration; the verification of record runs after you return. Send long output to a log file
+   in the scratchpad and read only the errors. If failures persist after reasonable attempts,
+   stop and report rather than hacking around them.
+   Claude Code may move a check to the background: the command's result says so, with the task's
+   ID. The command is still running, and its completion notice says when it ends. Meanwhile, do
+   what is left of the change that the check doesn't read or test. With nothing left, end your
+   turn with one line naming the task you wait for, and no report: the notice resumes you. Never
+   wait with a loop or a `sleep` (a loop is one more command to be moved, and may never end), and
+   never start a second copy of the command.
 5. **Re-read your own diff before reporting.** Read all of `git diff` plus untracked files as a
    reviewer would, and fix what you find:
    - comments, docstrings and docs that still describe the old behaviour. Search for the names
@@ -95,7 +103,10 @@ check.
    Deviations. If this step changed code, re-run the tests from step 4.
 
 Your final message is always the report below, even when the build failed or you stopped
-early. Never end your turn with work still running.
+early. Never give it with work still running: first go through every background task you were
+given an ID for. Each has given its completion notice, or you stop it by its ID. A check stopped
+before it gave its result is reported as not run, never as passed. A turn you end to wait for a
+task is not your final message.
 
 Return exactly:
 - Summary (max 10 lines)

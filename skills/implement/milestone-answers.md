@@ -17,6 +17,9 @@ M11. **The user's answers**, by ID, in this session or a later one: read the rep
       the run's own session after M10, the run's exclude file is extended with them instead.
       Every restore and patch of M11 uses it, and its commits name only the paths `own-files`
       lists with it, so a restore never deletes the user's files.
+    - **The work in hand** (`milestone-run.md`) says which is under way: the walk-through (with the
+      last ID asked in it), a discussion, a fix batch, the lines and follow-ups being written, or a
+      completion.
     - **The walk-through.** In the answers session, or when the user asks for it in the run's own
       session after M10, ask the user each open item as an AskUserQuestion question, up to 4 per
       call, in this order: **W** items, **M**, the open items the answerer didn't decide (**D**,
@@ -100,8 +103,12 @@ M11. **The user's answers**, by ID, in this session or a later one: read the rep
       when it is answered and committed on the branch with the answers' lines; one the user drops
       (`2.f1 veto: drop`, or *drop*) has no line, or loses the line M9 wrote. A follow-up the
       milestone's outcome needs is sent to planning instead (above).
-    - **Send it back:** once every **W** item is answered and every line the
-      answers wrote under the milestone is planned,
-      `/nfx:implement <feature> Milestone <name>` again (M2's re-run).
+    - **Sending the milestone back** is recorded in the report file as the answer to the milestone
+      check, under the run it answers, when the user chooses *send it back* in the walk-through or
+      says so in a reply. The latest answer to the milestone check is the one that counts, a later
+      *not tested yet* included (*A run is sent back*, `milestone-run.md`). Record it even when a
+      **W** item is unanswered or a line under the milestone is unplanned, and say which of those is
+      left. Give the re-run's command, `/nfx:implement <feature> Milestone <name>` (M2), written
+      whole, only once none is.
     - **Complete it**, when the user says so (completing is the user's confirmation of the milestone check): read
       `milestone-complete.md` and follow it.

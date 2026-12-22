@@ -19,7 +19,9 @@ that only answers that milestone's report: read `milestone-run.md`'s rules, then
 `${CLAUDE_SKILL_DIR}/milestone-answers.md` (M11), and none of M0 to M10. The order is
 `Milestone <name> [answers] [deep]`: `answers` comes last but for any `deep`, and `deep` in an
 answers session applies to every implementer it spawns. Its rules folder is
-`${CLAUDE_SKILL_DIR}/../spec`.
+`${CLAUDE_SKILL_DIR}/../spec`. After a compaction, a milestone run's session or an answers
+session reads `${CLAUDE_SKILL_DIR}/../spec/workflow.md` again, then
+`${CLAUDE_SKILL_DIR}/milestone-compacted.md`, and follows it before anything else.
 
 **Match the name whole first.** The text after the path is first matched whole against the
 change names (or, after `Milestone`, the milestone names), so a name that ends in `deep` or

@@ -105,6 +105,15 @@ Checks before a commit: `npm run build`, `npm test` and `npm run lint`.
 Every build verifies with these. If `CLAUDE.md` names none, `/nfx:implement` stops at its start
 and asks you for them, offering to add your answer.
 
+These lines are optional. Say them in your own words:
+
+| In `CLAUDE.md` | What it changes |
+|---|---|
+| A build agent, by name | It runs the full build and tests in place of the commands above. |
+| A review required before a commit, e.g. `/code-review` | It joins every build: after the report for a single change, once at the end of a milestone or auto run. Without this line, only nfx-workflow's own reviewer runs, a `full review` included. |
+| That sessions may commit, or commit and push, without asking | They do so when the work is clean and nothing waits on you. Otherwise they ask each time. |
+| Files to keep out of commits | A build ignores them when it checks that your working tree is clean. |
+
 **Know where your documents go.** nfx-workflow keeps them under `documents/`, one folder per role. You
 only need `specs/` to start; the others appear when a feature needs them.
 
@@ -366,7 +375,7 @@ can't run.
 
 | Command | What it does |
 |---|---|
-| `/nfx:spec` | Plans specs: create one, plan a pending change, outline a feature into milestones, fold in answers or tuned values, audit specs against the code. `status` reports what to do next. |
+| `/nfx:spec` | Plans specs: create one, plan a pending change, outline a feature into milestones, fold in answers or tuned values, audit specs against the code. `status` reports what to do next; `trail` lists the guesses behind a spec, a feature folder or a code file, and whether you've confirmed them. |
 | `/nfx:interrogate` | Asks you about a design, plan or spec in rounds of decisions until nothing is left to guess, then offers to file each answer where it belongs. |
 | `/nfx:implement` | Builds one pending change (or a new spec) through an implementer agent, then reviews and fixes it. `Milestone <name>` builds a whole milestone as one run. Add `deep` for harder work, which uses a stronger model. |
 | `/nfx:auto` | Plans and builds queued work unattended, one fresh session after another, on its own branch. `answer` walks you through what it couldn't decide; `status` shows a run in progress. |
@@ -416,9 +425,15 @@ work it is needed for:
 
 ## Updating and feedback
 
-This is version 1.5.0. Update with `/plugin marketplace update nfx-workflow`, or remove the plugin with
-`/plugin uninstall nfx@nfx-workflow`. Questions, bugs and ideas are welcome as
-[GitHub issues](https://github.com/nfactorial/nfx-workflow/issues).
+This is version 1.6.0. To update, run this in a terminal, then restart Claude Code:
+
+```
+claude plugin update nfx@nfx-workflow
+```
+
+`/plugin marketplace update` refreshes only the marketplace's listing, not the installed plugin.
+Remove the plugin with `/plugin uninstall nfx@nfx-workflow`. Questions, bugs and ideas are welcome
+as [GitHub issues](https://github.com/nfactorial/nfx-workflow/issues).
 
 ## Licence
 

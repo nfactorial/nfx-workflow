@@ -33,8 +33,9 @@ Read `workflow.md` first.
 win. Above all: **one spec per thing, a change already planned never grows (`T-found`), and
 only touched documents are edited (`L-edit-touched`).**
 
-**Except for the status report (which reads no rule file), read [template.md](template.md) and
-[lifecycle.md](lifecycle.md) in full before step 2, and read them again after a compaction.**
+**Except for the status report (which reads no rule file but `workflow.md`), read
+[template.md](template.md) and [lifecycle.md](lifecycle.md) in full before step 2, and read them
+again after a compaction.**
 `lifecycle.md` says when each other rule file is read; one so read is read again after a
 compaction too.
 

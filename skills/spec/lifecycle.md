@@ -3,8 +3,10 @@
 
 How a spec and its pending changes are shaped and move from planned to built. What a spec is and
 what goes in it are in [template.md](template.md), the other rule files in the last section.
-**Project conventions win** where they differ. A run with no user present (a milestone run, an
-auto-mode session) sets some of these rules aside, as `L-unattended` in [runs.md](runs.md) says.
+A rule's kind is its file's, not its ID's prefix: every rule stated in this file is a process
+rule, its `T-` rules too, because an ID is kept when its rule moves. **Project conventions win**
+where they differ. A run with no user present (a milestone run, an auto-mode session) sets some
+of these rules aside, as `L-unattended` in [runs.md](runs.md) says.
 
 ## Phases `L-phases`
 
@@ -147,8 +149,9 @@ Read each when the work needs it, as named here; rule IDs are cited the same way
 - [workflow.md](workflow.md) (`L-workflow`, `L-documents`, `L-ambiguity`, `L-outside`, `L-tweak`,
   `L-python`, `L-commit-ask`): read whenever this file is.
 - [feedback.md](feedback.md) (`L-feedback`, `L-assumption`, `L-triage`, `L-accepted`,
-  `L-deviations`, `L-findings`): read for the reviewer's triage, a milestone run and auto build,
-  and `/nfx:spec` folding an implementation's report.
+  `L-deviations`, `L-findings`, `T-kept-tests`): read for the reviewer's triage, a milestone run
+  and auto build, and `/nfx:spec` folding an implementation's report; `/nfx:second-opinion`
+  reads it before its triage.
 - [guesses.md](guesses.md) (`L-assumed`): read to fold a change, by a milestone run and auto build
   at their fold, and to confirm or overturn a guess.
 - [terms.md](terms.md) (terms and report item letters): read to plan a change or a

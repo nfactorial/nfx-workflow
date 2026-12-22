@@ -10,6 +10,8 @@ a new spec's header), every git command here runs in that repo. Do these sub-ste
     a quick check.
   - With no build agent, run the checks CLAUDE.md requires before a commit yourself:
     - run them in the foreground;
+    - if one is moved to the background, wait for its completion notice, never with a loop,
+      and read no result before it;
     - send output to a log in the scratchpad;
     - read only each command's result line and any errors.
   - The build agent's report, or your own run's, is the build report and the build evidence of

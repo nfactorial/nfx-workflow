@@ -11,6 +11,9 @@ pending changes. With no path, use the spec this conversation has been working o
 that's ambiguous. Below, **the change** is the named pending change; with no name, the spec's
 only pending change, or the spec itself while it isn't built. Ask if it has several.
 
+**Read `${CLAUDE_SKILL_DIR}/../spec/workflow.md` at the start, before any other file:** the
+rules every nfx session follows.
+
 Codex reviews the change against the code. Its view is input, not a decision: you triage it,
 and the user decides what changes. Do not edit the spec until they have agreed (step 6).
 
@@ -35,23 +38,23 @@ and the user decides what changes. Do not edit the spec until they have agreed (
 
    If it fails (not installed, not logged in, usage limit), show the last lines of the log
    and stop.
-4. **Triage.** Read Codex's output. Check each point against the spec, the spec rules (template and lifecycle, read as needed),
-   the technical doc and the code it cites. Read only what you need to settle the point. Put
-   each in one of:
+4. **Triage.** Before you triage, read `feedback.md` and `later-work.md` in
+   `${CLAUDE_SKILL_DIR}/../spec/`. Read Codex's output. Check each point against the spec, the
+   spec rules (template and lifecycle, read as needed), the technical doc and the code it cites.
+   Read only what you need to settle the point. Put each in one of:
    - **Gap:** a real ambiguity or risk that needs the user's decision.
    - **Error:** a spec claim the code contradicts. The code is the authority, so the fix
      is factual; give it.
    - **New:** a missing acceptance criterion, check or edge case whose correct behaviour
      the spec already makes clear, so adding it needs no decision. Give the exact addition. If the behaviour
      isn't clear, it's a Gap instead.
-   - **Follow-up:** a real problem outside this change. It is recorded as a *Not yet planned*
-     line (`T-not-yet`) unless the user drops it, or planned now as a pending change or a new spec if
-     they ask; never an addition to this change (`L-findings`).
+   - **Follow-up:** a real problem outside this change, never an addition to this change. It is
+     recorded as `L-findings` says.
    - **Dismissed:** wrong, already settled (the spec or technical doc covers it), within the
      change's *Free* latitude, or style. One-line reason.
 
    Report: one line with the counts and Codex's confidence line, then Gaps, Errors,
-   New items (accepted unless the user vetoes), Follow-ups (recorded unless the user drops one), and Dismissed
+   New items (accepted unless the user vetoes), Follow-ups (recorded as `L-findings` says), and Dismissed
    (one short line each, so the user can veto any). Each item starts with a bold ID, its section's
    letter and its number within it (**G1**, **E2**, **N1**, **F1**, **X3** for dismissed; the
    letters are defined in *Terms*' *Report item letters* table in `../spec/terms.md`), and
@@ -81,11 +84,14 @@ and the user decides what changes. Do not edit the spec until they have agreed (
    with "dismiss" · "reconsider", and a reconsidered one is triaged again and asked in its
    new section. Answering by ID in a reply works too. The walk-through's end is the user's agreement
    for step 6.
-6. **File, once the user agrees.** Following the spec rules: add each question the user doesn't answer on the
-   spot to the change's *Unanswered questions*, and move the change back to `draft` if it was
-   `ready` (its heading, or for a new thing the spec's header). Fold in the answers the user gives and the
-   additions they don't veto into the change, and the corrections they accept into wherever the
-   claim was made. Record each follow-up the user doesn't drop as a *Not yet planned* line
-   (`T-not-yet`), or as a pending change or a new spec where the user asked for one, and list where
-   each went. If there are several questions, suggest `/nfx:interrogate`.
-   Leave committing to the usual rules.
+6. **File, once the user agrees.** Following the spec rules, file each item by its section's
+   name:
+   - **Gap:** one the user leaves for later goes to the change's *Unanswered questions*, which
+     moves a `ready` change back to `draft` (its heading, or for a new thing the spec's header).
+     An answered one is folded into the change.
+   - **New:** each one the user doesn't veto is folded into the change.
+   - **Error:** one the user accepts is corrected wherever the claim was made.
+   - **Follow-up:** record each as `L-findings` says, and list where each one went.
+
+   If there are several questions, suggest `/nfx:interrogate`. Leave committing to
+   `L-commit-ask`.

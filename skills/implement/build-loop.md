@@ -63,10 +63,22 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
    which test covers each requirement and criterion, and which assertion in it would fail if
    that behaviour broke. Wait for its report.
 
-   **If it finishes without a report** (e.g. it stopped with background work
-   running), don't resume it to ask for one. Run `git status`. If the
-   change's files changed, carry on and tell the reviewer the report is missing. If nothing
-   changed, stop, raising it.
+   **Every agent the steps spawn**, a project's build agent included, is spawned in the
+   background and never waited for in the foreground: a foreground agent's commands are stopped
+   when it ends its turn. Any of them may be shown as waiting on its own background work:
+   - One that has given no report is still working: wait. Don't resume it, or treat it as
+     finished without a report.
+   - One that has given its report has left a task running: stop that task by its ID, or the
+     agent when you can't, and go on with the report you have. A check you stopped counts as
+     not run.
+
+   The report that counts is the one for the work the agent was last sent: in a fix round, an
+   earlier round's report is not it, and a turn ended with a line naming the task it waits for
+   is no report.
+
+   **If the implementer finishes without a report**, don't resume it to ask for one. Run
+   `git status`. If the change's files changed, carry on and tell the reviewer the report is
+   missing. If nothing changed, stop, raising it.
 4. **Verify.** Read `verify.md` and follow it.
 5. **Review.** Spawn a fresh `nfx:spec-reviewer` with the spec path, the change name, the rules
    folder (`../spec` from this file's folder, as an absolute path), the build report
@@ -84,6 +96,10 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
    fix round reported. If the implementer went without a report, use a fresh one, told its
    changes are already in the working tree. Maximum 2 fix rounds.
 
+   **Never send the implementer a must-fix that says the checks are unverified:** close it
+   yourself by running step 4. When the checks pass, it is closed and starts no fix round; when
+   they fail, the failure goes to the implementer as a must-fix.
+
    **Leftovers never start a round.** When the loop ends, apply yourself every leftover no
    round carried (a passing review's, or any found after the round limit). Read only the lines
    each one names. Apply only fixes that change no behaviour; a leftover that needs judgement,
@@ -98,9 +114,9 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
    verification, what was asked for, word for word, and what step 6 gives a re-reviewer: the
    two snapshot trees (the snapshot of the last verification before this fix batch, and the
    one step 4 takes after it), the round's files and the files set aside as the other run's
-   (step 4), not the diff's text. A must-fix from a fix check goes back to the implementer
-   once; if it still fails, raise it under *Must fix*. Raise the fix check in one
-   short block with the IDs it closes.
+   (step 4), not the diff's text. Give it the rules folder too, as step 5 gives it to a
+   reviewer. A must-fix from a fix check goes back to the implementer once; if it still fails,
+   raise it under *Must fix*. Raise the fix check in one short block with the IDs it closes.
 
    Before the human check of the final code, run the full verification once (step 4, every
    verification step). If it fails, that's a must-fix for the implementer, then a fix check.

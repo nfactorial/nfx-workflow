@@ -95,11 +95,11 @@ M10. **Report**, in the chat and in the report file: copy this skeleton and fill
       reply works too, and a decided-for-you item stands unless a reply vetoes it (`2.d1 veto:
       <answer>`). What the user doesn't answer stays as reported: done items stay done, left items stay
       left, decided items stay decided, follow-ups are kept, and **D** and **M** items stay
-      open. Every **W** item needs an answer before the milestone can be sent back, and the work
-      the answers send to planning is planned first, from the lines under the milestone
-      (`/nfx:spec <feature> Milestone <name>`). Then **send it back** or **complete it**
-      (`milestone-answers.md`). The repo stays on the milestone branch: what the user commits before
-      then (e.g. planning for a send-back) lands there.
+      open. Every **W** item needs an answer before a sent-back milestone can be run again, and the
+      work the answers send to planning is planned first, from the lines under the milestone
+      (`/nfx:spec <feature> Milestone <name>`). Answer the milestone check with **send it back** or
+      **complete it** (`milestone-answers.md`). The repo stays on the milestone branch: what the
+      user commits before then (e.g. planning for a send-back) lands there.
     Then notify the user that the run has ended, naming the report file: Claude Code's push
     notification if this session has one (find it with ToolSearch), otherwise a desktop
     notification by the platform's own means (PowerShell on Windows, `osascript` on macOS).

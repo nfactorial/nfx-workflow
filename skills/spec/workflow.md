@@ -1,10 +1,11 @@
 <!-- Spec: process-rules. Behaviour changes go through it. -->
 # Workflow rules
 
-The rules every nfx session follows. They hold in every session that runs an nfx command, which
-reads this file at its start, before any other file. **Project conventions win** where they differ: a
-project's CLAUDE.md or docs that define their own way of working are followed; these rules cover
-the rest. A rule is cited by the ID after its lead (e.g. `L-fold`).
+The rules every nfx session follows. They hold in every session of an nfx command that reads this
+file at its start, before any other file, which is every command but `/nfx:mockup` and
+`/nfx:health`. **Project conventions win** where they differ: a project's CLAUDE.md or docs that
+define their own way of working are followed; these rules cover the rest. A rule is cited by the
+ID after its lead (e.g. `L-fold`).
 
 In a skill's files other than `SKILL.md`, `<skill folder>` is the folder the skill's `SKILL.md`
 is in (the base directory its skill header names), and `<rules folder>` is the `spec` folder
@@ -149,6 +150,12 @@ project that uses `docs/` is followed.
 - A "don't commit" or "don't push" in the session, or a project rule, wins.
 - A push goes only to the current branch's upstream.
 - A session never force-pushes, rewrites pushed history or skips hooks.
+- A session merges a branch only when the user asks for it or confirms the step that does it
+  (completing a milestone, answering an auto run), or to land a change's own worktree branch
+  with its fold.
+- A session deletes only a branch nfx made, and only once its work is merged or brought back,
+  when it holds none, or when the user drops it.
 - An unattended run (a milestone run, an auto-mode session) commits on its own branch as
   `L-unattended` in [runs.md](runs.md) says (`L-auto-branch` for auto mode's
   branch).
+- What an unattended run may merge or delete is in that *Unattended runs* list too.

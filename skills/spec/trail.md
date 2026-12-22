@@ -12,9 +12,11 @@ document. It reports what git holds and never infers a guess from a spec's text.
 - **A spec path or a spec ID:** that spec's ID (the `**ID:**` line of its header, for a path).
 - **A feature folder:** the ID of every spec under it.
 - **A code file:** the IDs its code pointer names (`T-pointer`, the file's `Spec: <id>` comment).
-  With no pointer, the IDs in the `Spec:` trailers of the file's own history:
-  `git log --format='%(trailers:key=Spec,valueonly)' -- <file>`. When it has neither, stop and
-  say so, naming the file.
+  With no pointer, the IDs in the `Spec:` trailers of the file's own history: the lines
+  starting `Spec: ` in `git log --grep='^Spec: ' --format=%B -- <file>`, which finds them above
+  an attribution paragraph too; a value that is an existing spec's path becomes its ID, as in
+  the first bullet, and any other value that is no spec's ID is ignored. When it has neither,
+  stop and say so, naming the file.
 
 ## 2. Run the script
 

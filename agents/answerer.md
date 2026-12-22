@@ -31,6 +31,9 @@ Your prompt gives you:
   `git -C <root> show <commit>:<path>`, `git -C <root> ls-tree -r --name-only <commit> -- <dir>`,
   `git -C <root> grep <pattern> <commit> -- <path>`. Without a commit, read the working tree.
 - the design doc and the specs the questions concern, as paths
+- from a milestone run, the milestone being built: its name, and the path of the index or
+  one-file spec that holds it. When the prompt gives none, the milestone being built is the one
+  the **Milestone:** part of the questions' own change names, if it has one
 - the questions, each with: an `id`; the question; whether it is multi-select; its options
   (a label and a description each); the recommended option's label; and its context (what was
   found and where, what the code does now, why it matters, and the user's earlier answers that

@@ -12,7 +12,9 @@ M0 to M10 are in six files, read as the run reaches them: this one holds the rul
 once it has read the rules, and never by an answers session; `milestone-build.md` M5 (read at
 M5), `milestone-end.md` M6 to M9 (read at M6), `milestone-report.md` M10, which M10's line in
 `milestone-end.md` reads, and `milestone-resume.md` what M1 does when the milestone branch is
-checked out. M11 is in `milestone-answers.md`, and its *Complete it* in `milestone-complete.md`. The answers are a session of their
+checked out, and what a build session resumed does. M11 is in `milestone-answers.md`, and its *Complete it* in `milestone-complete.md`. A seventh file,
+`milestone-compacted.md`, holds what a session of the run does after a compaction, and is read
+only then. The answers are a session of their
 own by default (`/nfx:implement <feature> Milestone <name> answers`, started as M10 tells),
 which reads the run's rules, then `milestone-answers.md` (M11), the report file first and
 `build-loop.md` at M11, and none of M0 to M10.
@@ -66,7 +68,8 @@ An **F** item its sources would plan into this milestone is parked, never decide
 
 **The answerer's brief.** Each answerer (M5, M6b) is briefed as `nfx:answerer`'s *Your brief*
 says: the rules folder and the repo root as absolute paths, the commit it reads (so it reads
-committed code), the milestone's specs and the feature's design doc, and each item as a
+committed code), the milestone being built (its name and the path of the index or one-file spec
+holding it), the milestone's specs and the feature's design doc, and each item as a
 question, its ID as `id`, not multi-select, with its options (*The answerer's options*), its
 recommendation, and its context from the report file, adding the user's earlier answers there that
 bear on it. The answerer's own decisions are never given to it as the user's answers.
@@ -88,11 +91,48 @@ bear on it. The answerer's own decisions are never given to it as the user's ans
 implementer and reviewer with this milestone's changes committed but not folded (spec path and
 change name), as `L-unattended` says: they are not other pending changes to stay out of.
 
-**The report file is the run's memory.** It holds the base branch and commit, the run number,
-the step reached, each change's outcome and items, the fixes made since each change's commit,
-the commit each run ended at, the checks M1 recorded, and the user's answers by ID. It is written as
-the run goes, so a run cut short (a usage limit, a crash) loses nothing its commits kept, and
-the user can answer it in a later session.
+**The report file is the run's memory.** It holds the base branch and commit, each run's entry,
+the step reached, each change's state (started, committed and its commit, being set aside, set
+aside, waiting), its items and whether it is answered, the fixes made since each change's commit,
+the commit each run ended at, the checks and the user's paths M1 recorded, the user's answers
+by ID, and the work in hand. It is written as the run goes, so a run cut short (a usage limit, a
+crash) loses nothing its commits kept, and the user can answer it in a later session. The build session writes to it
+before each act a stop could leave half done (starting M5, starting a change, committing it,
+setting it aside), so a resumed run reads what was under way there, and compares it with the
+branch.
+
+**The work in hand** is a part of the report file, a few lines rewritten in place, which each
+session of the run (build, end, answers) keeps from the moment the report exists. It holds:
+- the step or sub-step the session is at, and the procedure file it is partway through when that
+  isn't the step's own (`milestone-resume.md`, `verify.md`, `milestone-complete.md`)
+- each agent the work has used, with its agent ID, what it was last sent to do and whether it has
+  reported on that
+- a shell check that is running, with its task ID and its log's path
+- the fix round and what triggered it
+- the tree and HEAD of the last two snapshots
+- the exclude file's path
+
+Write it when the session moves to another step or sub-step, when an agent is spawned or sent more
+work, when it reports, when a shell check starts and ends, when a round starts and after each
+snapshot. When the change, or the batch, is committed, set aside or given up, empty it of all but
+the step, the exclude file's path and the last snapshot, which the next fix check needs as the
+state before its batch (step 8).
+
+It serves only the session that wrote it. A new session of the run (the end session, a build
+session resumed, a re-run, an answers session) replaces it with its own at its first write to the
+report, because the agents it names ended with their session: it neither waits for them nor
+messages them. M1's questions still come before that write.
+
+**A run is sent back** when the latest answer its report records for the milestone check is *send
+it back*, whether M11 or M1 recorded it. The answer belongs to the run it was given for: a re-run
+that reaches its own M10 needs one of its own.
+
+**The run's entry** in the report file is written before the run leaves M4 or M3: its run number,
+whether `deep` was given, its changes in order, each with its spec and its place, and the step it
+goes to (M5, M6 or M9). A first run writes it at M4, a re-run at the end of M3's *Order*. A re-run
+sent to M6 or M9 has no build session, so the same write records its build session as ended, with
+the branch's last commit. A re-run stopped before its entry is written still shows its
+predecessor's M10 and send-back, so it is read as a re-run again, with the same number.
 
 **The run's own files** are what `python3 <rules folder>/scripts/git_helper.py --exclude-file
 <exclude file> own-files` lists (`L-python`). The exclude file is the run's, in the scratchpad: the

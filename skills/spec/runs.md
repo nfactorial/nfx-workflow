@@ -29,9 +29,9 @@ with `auto.md`, and `/nfx:spec` for a `Milestone <name>` target. The other rules
     - It is given the **D** items, the **T** items the reviewer marked *ask*, the **R** items
       the run would refer, and the **F** items bar those recommended *plan into this
       milestone*.
-    - It is never given human checks, the milestone check, **M** items, or set-aside or
-      waiting changes: they need the user's judgement of the running product, or a failure
-      only the user can settle.
+    - It is never given human checks, the milestone check, **M** items or **W** items: they
+      need the user's judgement of the running product, or a failure only the user can
+      settle.
     - A change's own items are given to it once the change is committed and before the next
       change is built, because later changes build on what its answers decide; the rest at
       M6b, before the tidy round (M7). The **D** items the fold (M9) adds go to the user,
@@ -80,6 +80,8 @@ are in it too, each naming auto mode, and no other file holds a list of its own.
   and a fix commit carries a `Spec:` trailer for each spec whose change it fixes,
   and the run's fold commit carries an `Assumed:` trailer for every guess of every change it
   folds, `as built` for one with no decision yet (`L-trailers`, `L-assumed`).
+- In auto mode alone, a planning session commits the documents it wrote once they lint clean,
+  on the run's branch, without asking (`L-commit-ask`).
 - In auto mode alone, a session outlines a feature into milestones without being asked
   (`L-milestone-ask`).
 - In auto mode alone, the only branches a session merges or deletes are its own side branches

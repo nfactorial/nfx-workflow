@@ -24,8 +24,9 @@ in full if they aren't in your context, and, when the feature's index has milest
 `/nfx:spec`'s step 4 report then gives, after a fold or a change sent back to `draft`, every
 follow-up by its ID, one line each, with where it went
 (`F1 → core/README.md › Not yet planned`) or `dropped by you`: every **F** ID from the run
-appears. A change sent back to `draft` also has the patch it saved named there, or "nothing was set aside". After it
-committed a fold, it suggests `/clear` before implementing the next one as `L-commit-ask` allows.
+appears. Each one's destination is the one `L-findings` gives. A change sent back to `draft`
+also has the patch it saved named there, or "nothing was set aside". After it committed a fold,
+it suggests `/clear` before implementing the next one as `L-commit-ask` allows.
 
 ## Rules `L-fold`
 
@@ -104,12 +105,12 @@ Values are tuned during the human check (`L-tweak`) or in a main-session change 
    user, as `L-fold-check` says.
 6. **Record the follow-ups** as `L-findings` says: every **F** item from the run, and every
    finding outside the change raised since (`/code-review`, the human check). A *Not yet
-   planned* line (`T-not-yet`) says what it does and which spec it belongs to, and goes in that
-   spec's feature index, in the spec itself for a feature that is one file, or, for a new
-   thing, in the index that will list it. Ask the user when no index fits. In an index with
-   milestones, a line goes under the milestone that needs it, or under *Later*
-   (`L-milestone-found`). One the user has planned now is shaped and agreed as in `/nfx:spec`'s
-   step 2. A line changes nothing else in the document it goes in (`L-edit-touched`).
+   planned* line (`T-not-yet`) says what it does and which spec it belongs to. Where it goes,
+   one that concerns no spec included, is as `L-findings` says; ask the user only about a new
+   thing that no index would list yet. In an index with milestones, a line goes under the
+   milestone that needs it, or under *Later* (`L-milestone-found`). One the user has planned now
+   is shaped and agreed as in `/nfx:spec`'s step 2. A line changes nothing else in the document
+   it goes in (`L-edit-touched`).
 7. **Lint** every spec and index the fold edited, as `L-lint` says.
 8. **Commit and push** the fold together with the code, with its trailers (`L-trailers`,
    `L-assumed`), once every follow-up is recorded or dropped, as `L-commit-ask` says. When it says

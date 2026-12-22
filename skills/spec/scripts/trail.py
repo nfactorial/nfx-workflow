@@ -4,11 +4,13 @@
 
 Usage: trail.py [--cwd <dir>] [--standing] [--change <name>] [--json] [<spec id> ...]
 
-Reads the history reachable from HEAD with one `git log`, through git's own trailer parsing
-(`L-assumed`). A guess is standing, confirmed or overturned. One block per spec ID (every spec,
-sorted, when none is given). A line that is not in `L-assumed`'s form is skipped and counted.
+Reads the history reachable from HEAD with one `git log`, taking the trailers from each whole
+commit message (`L-assumed`), so an attribution paragraph may follow them. A guess is standing,
+confirmed or overturned. One block per spec ID (every spec, sorted, when none is given). An
+`Assumed:` line that is not in `L-assumed`'s form, or not in a paragraph that opens with a trailer
+line, is skipped and counted.
 Exits 0; a git failure prints {"error", "command"} and exits 1.
-Python 3 standard library and the plugin's own `speclint` only.
+Python 3 standard library and `git_helper.py` beside it only.
 """
 
 from __future__ import annotations
@@ -18,21 +20,35 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
+from itertools import groupby
 from pathlib import Path
 
 from git_helper import GitError, Repo, error_report
 
 KEYS = ("Spec-Change", "Assumed", "Confirmed", "Overturned")
-RECORD = "\x1e"
+RECORD = "\0"  # what `git log -z` ends each commit with; no commit message holds it
 FIELD = "\x1f"
-LOG_FORMAT = (
-    f"{RECORD}%H{FIELD}%h{FIELD}%as{FIELD}%s{FIELD}"
-    f"%(trailers:{','.join('key=' + k for k in KEYS)},unfold)"
-)
+LOG_FORMAT = f"%H{FIELD}%h{FIELD}%as{FIELD}%s{FIELD}%B"
+TRAILER = re.compile(r"(?P<key>[A-Za-z0-9-]+):(?: (?P<value>.*))?")
 ASSUMED = re.compile(
     r"^(?P<spec>\S+) (?P<item>\S+): (?P<gist>[^()]+?) "
     r"\((?P<who>reviewer|answerer|user|as built)(?:: (?P<reason>[^()]*))?\)$"
 )
+
+
+@dataclass
+class Trailer:
+    key: str
+    value: str
+
+
+@dataclass(frozen=True)
+class Message:
+    """What a commit message holds: the trailers of `KEYS`, in its order, and the count of
+    `Assumed:` lines that are not trailer lines of a trailer paragraph."""
+
+    trailers: list[Trailer]
+    stray: int
 
 
 @dataclass
@@ -85,17 +101,45 @@ class Trail:
     skipped: int
 
 
+def read_message(message: str) -> Message:
+    """Reads every paragraph whose first line is a trailer line, not only the last one."""
+    trailers: list[Trailer] = []
+    stray = 0
+    for filled, group in groupby(message.split("\n"), key=lambda line: bool(line.strip())):
+        if not filled:
+            continue
+        lines = [line.rstrip() for line in group]
+        if not TRAILER.fullmatch(lines[0]):
+            stray += sum(line.startswith("Assumed:") for line in lines)
+            continue
+        current: Trailer | None = None  # what an indented line continues
+        for line in lines:
+            match = TRAILER.fullmatch(line)
+            if match:
+                current = Trailer(match["key"], (match["value"] or "").strip())
+                if current.key in KEYS:
+                    trailers.append(current)
+            elif line[0].isspace():
+                if current:
+                    current.value = f"{current.value} {line.strip()}".strip()
+            else:
+                current = None
+                stray += line.startswith("Assumed:")
+    return Message(trailers, stray)
+
+
 def read_trail(repo: Repo) -> Trail:
-    log = repo.git("log", "--format=" + LOG_FORMAT, "HEAD").decode("utf-8", "replace")
+    log = repo.git("log", "-z", "--format=" + LOG_FORMAT, "HEAD").decode("utf-8", "replace")
     found: list[Found] = []
     settlings: list[Settling] = []
     skipped = 0
-    for position, record in enumerate(r for r in log.split(RECORD) if r.strip()):
-        full, short, day, subject, trailers = record.split(FIELD, 4)
+    for position, record in enumerate(r for r in log.split(RECORD) if r):
+        full, short, day, subject, body = record.split(FIELD, 4)
+        message = read_message(body)
+        skipped += message.stray
         change: str | None = None
-        for line in trailers.splitlines():
-            key, _, value = line.partition(": ")
-            value = value.strip()
+        for trailer in message.trailers:
+            key, value = trailer.key, trailer.value
             if key == "Spec-Change":
                 change = value
             elif key in ("Confirmed", "Overturned"):
@@ -162,7 +206,7 @@ def render_text(trail: Trail, guesses: list[Guess], specs: list[str]) -> str:
     if trail.unmatched:
         lines.append(f"{len(trail.unmatched)} settling trailer(s) matched no guess")
     if trail.skipped:
-        lines.append(f"{trail.skipped} malformed Assumed: line(s) skipped")
+        lines.append(f"{trail.skipped} Assumed: line(s) skipped")
     return "\n".join(lines)
 
 
