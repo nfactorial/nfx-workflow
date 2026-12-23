@@ -1,12 +1,8 @@
 <!-- Spec: process-rules. Behaviour changes go through it. -->
 # Milestones
 
-The milestone planning rule and the outline procedure. `/nfx:spec` reads this file for
-`outline`, for a `Milestone <name>` target, and whenever the feature's index has milestones. The
-other rules are in [template.md](template.md), [lifecycle.md](lifecycle.md) and
-[later-work.md](later-work.md) (the milestone headings, `T-milestone`, and *Not yet planned*,
-`T-not-yet`); when a milestone is done, where work found during one goes, and a milestone run's
-rules are in [runs.md](runs.md), which a `Milestone <name>` target reads too.
+The milestone planning rule and the outline procedure. Before you write a milestone or a *Not yet
+planned* line, read [later-work.md](later-work.md) (`T-milestone`, `T-not-yet`).
 
 ## Rules `L-milestone`
 

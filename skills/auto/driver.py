@@ -18,9 +18,12 @@ The sessions do every change to the repo, bar recovering a dead run, or a timed-
 checkout (its uncommitted work is set aside as a patch, the checkout reset, the report told):
 the driver reads git, the run report's Base line and session headings, status mode's JSON and
 the sessions' stream-json output, and otherwise
-writes only its own files under `<git dir>/nfx/`: its settings file, `auto-settings.json`, and
-the run lock, `auto-running`, which it holds from the moment its start checks pass until it
-exits by any path, bar a timed-out session's failed recovery, which keeps it. Python 3 standard library only.
+writes only its own files under `<git dir>/nfx/`: its settings file, `auto-settings.json`, the
+session logs in `auto-logs/`, the last stop, `auto-last-stop.json` (the stop reason, written at a
+stop before the lock is removed, for the status script), and the run lock, `auto-running`, which
+it holds from the moment its start checks pass until it exits by any path, bar a timed-out
+session's recovery that fails or is cut short, which keeps it.
+Python 3 standard library only.
 """
 
 from __future__ import annotations
@@ -34,17 +37,19 @@ import subprocess
 import sys
 import threading
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-# beside this file: the run lock, and what it shares with the driver (both are run as files)
-from common import (SESSION_HEADING, Branches, DriverError, Git, is_run_branch,  # noqa: E402
-                    is_side_branch, local_time, report_file, say)
+# beside this file: what the auto scripts share, and the run lock (both are run as files)
+from common import (SESSION_HEADING, Branches, DriverError, Git, LastStop,  # noqa: E402
+                    format_percent, is_run_branch, is_side_branch, last_stop_file, local_time,
+                    report_file, say, store_last_stop)
 from runlock import (RunInLock, RunLock, SessionInLock, dead_lock,  # noqa: E402
-                     lock_file, read_lock, recover_dead_run, retrying)
+                     lock_file, read_lock, recover_dead_run, retrying,
+                     store_lock)
 
 SPEC_LINT = Path(__file__).resolve().parent.parent / "spec" / "scripts" / "spec_lint.py"
 USAGE = ("driver.py [<feature-folder>] [--budget N] [--set-asides N] [--credential-hours N] "
@@ -514,6 +519,16 @@ def clear_old_logs(git_dir: Path, keep: Path | None) -> None:
             say(f"the old session log {path} can't be deleted: {error}")
 
 
+def clear_last_stop(git_dir: Path) -> None:
+    """Deletes an earlier run's last stop: this run is the one going now. A file that can't be
+    deleted is printed."""
+    path = last_stop_file(git_dir)
+    try:
+        retrying(lambda: path.unlink(missing_ok=True))
+    except OSError as error:
+        say(f"the last stop {path} can't be deleted: {error}")
+
+
 def logged(lines: Iterable[str], log: TextIO, path: Path) -> Iterator[str]:
     """The lines as they come, each first appended to the log (ending in a newline) and
     flushed."""
@@ -689,10 +704,6 @@ class Host:
     notifier: Notifier | None
 
 
-def format_percent(value: float) -> str:
-    return f"{round(value, 2):g}%"
-
-
 class Run:
     """The loop: the next unit, its session, what it did, and the stopping rules."""
 
@@ -773,15 +784,16 @@ class Run:
             end = run_session(self.claude, unit, self.checkout, log, process_started,
                               self.options.session_hours * SECONDS_PER_HOUR)
             if end.timed_out:
-                self.recover_timed_out(number)
+                hours = self.options.session_hours
+                noun = "hour" if hours == 1 else "hours"
+                ran_past = f"session {number} ran past {hours} {noun}"
+                self.recover_timed_out(number, ran_past)
         except DriverError:
             self.read_after_failed_session()
             raise
         if end.timed_out:
             self.read_after_failed_session()
-            hours = self.options.session_hours
-            noun = "hour" if hours == 1 else "hours"
-            raise DriverError(f"session {number} ran past {hours} {noun}: killed; log {log}")
+            raise DriverError(f"{ran_past}: killed; log {log}")
         self.sessions += 1
         self.branches = self.git.read_branches()
         branch, heads = self.branches.checked_out, self.branches.heads
@@ -816,16 +828,19 @@ class Run:
             print(f"  {reason}", flush=True)
         return Outcome(progress, end.failure, log)
 
-    def recover_timed_out(self, number: int) -> None:
-        """Recovers the checkout of the session just killed, from the run's own lock; when that
-        fails the lock is kept, so the next start finds a dead run and finishes the recovery."""
+    def recover_timed_out(self, number: int, cut_short: str) -> None:
+        """Recovers the checkout of the session just killed, from the run's own lock, written
+        first with `cut_short`. When that fails, or is cut short, the lock is kept, so the next
+        start finds a dead run and finishes the recovery, giving the same reason."""
         try:
             state = read_lock(self.checkout.lock)
             if state is None:
                 raise DriverError(f"the run lock {self.checkout.lock} is gone: session {number} "
                                   f"can't be recovered")
+            state = replace(state, cut_short=cut_short)
+            store_lock(self.checkout.lock, state)
             recover_dead_run(self.checkout.root, self.checkout.git_dir, state)
-        except DriverError:
+        except BaseException:
             self.lock.keep()
             raise
 
@@ -907,6 +922,7 @@ def start(options: Options, cwd: Path, host: Host) -> Run:
         run = begin(options, root, git_dir, lock, claude, specs_root, scope)
         keep = Path(dead.session.log) if dead and dead.session and dead.session.log else None
         clear_old_logs(git_dir, keep)
+        clear_last_stop(git_dir)
     except BaseException:
         lock.remove()
         raise
@@ -970,6 +986,14 @@ def begin(options: Options, root: Path, git_dir: Path, lock: RunLock, claude: li
     return run
 
 
+def record_last_stop(git_dir: Path, reason: str) -> None:
+    """Writes the last stop; one that can't be written is printed, and the stop goes on."""
+    try:
+        store_last_stop(git_dir, LastStop(local_time(), reason))
+    except DriverError as error:
+        say(f"the last stop can't be recorded: {error}")
+
+
 def finish(run: Run, reason: str, notifier: Notifier | None) -> None:
     """At a stop: the notification, the report's path when a run branch exists, and last the
     stop reason, alone on the last line."""
@@ -1012,6 +1036,7 @@ def main(argv: list[str], cwd: Path | None = None, host: Host | None = None) -> 
         return 1
     try:
         reason = run.loop()
+        record_last_stop(run.checkout.git_dir, reason)  # before the lock goes: no lock, a reason
         run.lock.remove()
         finish(run, reason, host.notifier)
     finally:

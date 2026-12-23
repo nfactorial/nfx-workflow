@@ -1,8 +1,8 @@
 # Audit
 
-The audit rules and the procedure `/nfx:spec audit` follows. The other rules are in
-[template.md](template.md), [lifecycle.md](lifecycle.md), [folders.md](folders.md) and
-[later-work.md](later-work.md).
+The audit rules and the procedure of `/nfx:spec audit`. The audit of a spec or folder applies
+placement rules, so read [folders.md](folders.md) and [later-work.md](later-work.md) for it. The
+interfaces review checks none: read neither for it.
 
 ## Rules `L-audit`
 

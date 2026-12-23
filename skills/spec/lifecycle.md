@@ -3,10 +3,8 @@
 
 How a spec and its pending changes are shaped and move from planned to built. What a spec is and
 what goes in it are in [template.md](template.md), the other rule files in the last section.
-A rule's kind is its file's, not its ID's prefix: every rule stated in this file is a process
-rule, its `T-` rules too, because an ID is kept when its rule moves. **Project conventions win**
-where they differ. A run with no user present (a milestone run, an auto-mode session) sets some
-of these rules aside, as `L-unattended` in [runs.md](runs.md) says.
+**Project conventions win** where they differ. A run with no user present (a milestone run, an
+auto-mode session) sets some of these rules aside, as `L-unattended` in [runs.md](runs.md) says.
 
 ## Phases `L-phases`
 
@@ -17,7 +15,8 @@ roles (`L-documents`) are in [workflow.md](workflow.md). For a spec they mean:
   it is next or nearly next. Later work stays one-line entries under the index's *Not yet
   planned*. More than about two planned changes in one spec: ask whether each is next. When
   the later work is ordered into milestones (`T-milestone`), "next" is the next milestone:
-  every line of it may be planned together, and its changes and specs are agreed as a set.
+  every line of it may be planned together, and its changes and specs are planned as a set
+  (what is asked about them is `/nfx:spec`'s).
   Lines in later milestones stay one-line entries. A change planned ahead that the reference
   check (`L-fold-check`) finds relying on changed behaviour goes back to `draft`, as any other.
 - **Spikes** `L-spike` (plan): run one where reasoning alone can't settle a technical choice.
@@ -38,11 +37,12 @@ roles (`L-documents`) are in [workflow.md](workflow.md). For a spec they mean:
   those specs carries a one-line pointer to it under *Pending changes* and is in its *Blocked
   by*, since the change alters that thing's code. An existing thing that
   starts using a new thing changes its code, so that is a pending change in the existing spec,
-  blocked by the new one.
+  blocked by the new one. A fix to a thing is a change to it, planned in that thing's spec and
+  never as a spec of its own, even where `T-newthing` would leave it unclear.
 - **New thing or change?** `T-newthing` Work is a **new thing** (a new spec) when it has its
   own interface that other code calls, and it could be removed without removing the thing it
-  sits beside. Otherwise it is a **change** to the thing it alters. When it is unclear, ask
-  the user rather than extending the existing spec by default.
+  sits beside. Otherwise it is a **change** to the thing it alters. When it is unclear, it is
+  planned as a new thing, not added to the existing spec by default, and the report says so.
 - **A new thing is a new spec.** `T-newspec` Until it is built, the whole document is its spec,
   and its *Build* and *Unanswered questions* sections play the part a pending change's do.
 - **Code with no spec gets one when work needs to specify it.** `T-nospec` When a change must state
@@ -50,8 +50,6 @@ roles (`L-documents`) are in [workflow.md](workflow.md). For a spec they mean:
   older pipeline), that code becomes a thing with its own small spec, never a section in the
   spec that needed it. The new spec records only the part of the code the work concerns, as the
   code is now, and is `built`; later changes grow it. It is placed per `T-folders`.
-- **A fix to a thing is planned in that thing's spec,** `T-fix` never as a spec of its own.
-  When that spec is old-format, it is converted first (`L-old-waits`).
 - **Work found along the way** `T-found` (a follow-up, a gap in shared code, a cleanup) is a
   new pending change in the spec of the thing it concerns, or a new spec for a new thing. Until
   it is next, it may instead wait as a *Not yet planned* line (`T-not-yet`). It never joins a
@@ -146,8 +144,8 @@ roles (`L-documents`) are in [workflow.md](workflow.md). For a spec they mean:
 
 Read each when the work needs it, as named here; rule IDs are cited the same way.
 
-- [workflow.md](workflow.md) (`L-workflow`, `L-documents`, `L-ambiguity`, `L-outside`, `L-tweak`,
-  `L-python`, `L-commit-ask`): read whenever this file is.
+- [workflow.md](workflow.md) (`L-workflow`, `L-documents`, `L-ambiguity`, `L-wrong-question`,
+  `L-outside`, `L-tweak`, `L-python`, `L-commit-ask`): read whenever this file is.
 - [feedback.md](feedback.md) (`L-feedback`, `L-assumption`, `L-triage`, `L-accepted`,
   `L-deviations`, `L-findings`, `T-kept-tests`): read for the reviewer's triage, a milestone run
   and auto build, and `/nfx:spec` folding an implementation's report; `/nfx:second-opinion`
@@ -157,9 +155,11 @@ Read each when the work needs it, as named here; rule IDs are cited the same way
 - [terms.md](terms.md) (terms and report item letters): read to plan a change or a
   milestone, for auto mode, and for a milestone run and auto build.
 - [folders.md](folders.md) (`T-folders`, `T-feature`, `T-area`, `T-index`): read to create, place
-  or move a spec or edit an index's specs list, and for an audit or a conversion.
+  or move a spec or edit an index's specs list, and for an audit of a spec or folder or a
+  conversion.
 - [later-work.md](later-work.md) (`T-not-yet`, `T-milestone`): read to write a *Not yet planned*
-  line, a milestone or a **Milestone:** part, and for an audit or a conversion.
+  line, a milestone or a **Milestone:** part, and for an audit of a spec or folder or a
+  conversion.
 - [spec-skeletons.md](spec-skeletons.md) (spec, code pointer and index skeletons): read to
   create a spec or an index.
 - [change-skeletons.md](change-skeletons.md) (pending change and pointer): read to plan a

@@ -1,12 +1,7 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run: each change (M5)
 
-Read by a milestone run when M4 has started the branch, or when M3 finds a re-run with changes
-left to build or a build session resumed (`milestone-start.md`). M5 ends by starting the end session, which goes on to
-`milestone-end.md`. The run's rules are in `milestone-run.md` and M0 to M4 in
-`milestone-start.md`, which the run has read; M6 to M9 are in `milestone-end.md`, M10 in
-`milestone-report.md` and M11 in `milestone-answers.md`. "Step N" means a
-step of `build-loop.md`.
+"Step N" means a step of `build-loop.md`.
 
 M5. **Each change, in order.** A build session resumed (M2) first follows *Settle what is
     committed* (`milestone-resume.md`). Then, for each change:

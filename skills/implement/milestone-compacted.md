@@ -2,10 +2,10 @@
 # A milestone run after a compaction
 
 Read only after a compaction, by a session of a milestone run or an answers session, before
-anything else: `SKILL.md` sends it here. This file is for a session that is still running;
-`milestone-resume.md` is for one that ended and was started again, and is read here only to go on
-with a resume already begun. The run's rules are in `milestone-run.md`, which defines **the work
-in hand**. "Step N" means a step of `build-loop.md`.
+anything else. This file is for a session that is still running; `milestone-resume.md` is for
+one that ended and was started again, and is read here only to go on with a resume already
+begun. **The work in hand** is as `milestone-run.md` defines it. "Step N" means a step of
+`build-loop.md`.
 
 - **Read again** `milestone-run.md`, `runs.md`, `feedback.md`, `terms.md`, the report file when
   there is one, `build-loop.md` when your step uses it, and the file of the step you are at:

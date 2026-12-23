@@ -1,10 +1,7 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run: the start (M0 to M4)
 
-Read by a milestone run once it has read the rules in `milestone-run.md`, and by the end session
-M5 starts (`milestone-build.md`), which runs M0 to M3 again; never by an answers session. M5 is
-in `milestone-build.md`, M6 to M9 in `milestone-end.md`, M10 in `milestone-report.md` and M11 in
-`milestone-answers.md`. "Step N" means a step of `build-loop.md`.
+"Step N" means a step of `build-loop.md`.
 
 M0. **Sweep.** Delete every report, patch and log file in `<git dir>/nfx/` whose milestone branch
     no longer exists.

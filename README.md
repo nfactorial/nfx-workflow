@@ -161,6 +161,10 @@ rounds end it offers to write your answers into the design doc, so it reads as o
 description, not a list of questions and answers. Review it the way you'd review a colleague's: does it say
 what you want, and nothing you don't?
 
+If a question makes no sense to you, here or in any nfx command that plans or builds, say so rather
+than picking the least bad option: nfx stops asking, finds the assumption behind the question and
+settles that with you first.
+
 ### 2. Technical choices, when they're hard
 
 Sometimes the design is clear but the way to build it isn't: which EXIF library, or whether
@@ -183,9 +187,10 @@ Now turn the design into a spec:
 /nfx:spec documents/specs/photo-renamer.md from documents/design/photo-renamer.md
 ```
 
-nfx-workflow reads the design and technical docs and the code there is, proposes how to shape the work
-(what is one thing, what comes first, what waits), and asks about anything it can't decide.
-Once you agree, it writes the spec. It opens with a header like this:
+nfx-workflow reads the design and technical docs and the code there is, and shapes the work by its own
+rules (what is one thing, what comes first, what waits). It asks you only about what to work on,
+what's in scope, and design or behaviour that nothing settles yet. Then it writes the spec and tells
+you how it shaped it, and you can ask for a change. The spec opens with a header like this:
 
 ```markdown
 # Photo renamer — Spec
@@ -302,15 +307,17 @@ ever run read-only: it can't edit your files.
 ```
 
 Name a pending change after the path when the spec has several. Codex can take a few minutes.
-Claude then checks each point against the spec and the code, and sorts them:
+Claude then checks each point against the spec, the design doc and the code, and sorts them:
 
 - **Gaps:** real ambiguities that need your decision, each with a recommended answer;
 - **Errors:** claims in the spec the code contradicts, with the fix;
-- **New:** missing acceptance criteria or edge cases, added unless you veto them;
+- **New:** missing acceptance criteria or edge cases whose behaviour is already clear;
 - **Follow-ups:** real problems outside this change, recorded for later;
 - **Dismissed:** points that are wrong or already settled, each with a one-line reason.
 
-It walks you through them a few questions at a time, and only edits the spec once you've agreed.
+It asks you only about the gaps, a few questions at a time; a conflict with the design doc is a gap,
+asked first. Once you've answered, it files every item and lists by ID what it filed without asking,
+so you can veto any of it (`e1 veto`).
 `/nfx:spec` suggests it whenever it marks a risky change `ready`.
 
 ## Working away from the computer
@@ -380,7 +387,7 @@ can't run.
 | `/nfx:implement` | Builds one pending change (or a new spec) through an implementer agent, then reviews and fixes it. `Milestone <name>` builds a whole milestone as one run. Add `deep` for harder work, which uses a stronger model. |
 | `/nfx:auto` | Plans and builds queued work unattended, one fresh session after another, on its own branch. `answer` walks you through what it couldn't decide; `status` shows a run in progress. |
 | `/nfx:mockup` | Explores a UI question with two or three directions built on real data; `pause` and `settle` save or end the exploration. |
-| `/nfx:second-opinion` | Sends a planned change to Codex for an independent read-only review, then sorts what it raises with you. |
+| `/nfx:second-opinion` | Sends a planned change to Codex for an independent read-only review, asks you about the gaps it raises and files the rest. |
 | `/nfx:health` | A read-only code health report for a folder (size, length, complexity), with refactors for `/nfx:spec` to plan. |
 
 ## Glossary
@@ -425,7 +432,7 @@ work it is needed for:
 
 ## Updating and feedback
 
-This is version 1.6.0. To update, run this in a terminal, then restart Claude Code:
+This is version 1.7.0. To update, run this in a terminal, then restart Claude Code:
 
 ```
 claude plugin update nfx@nfx-workflow

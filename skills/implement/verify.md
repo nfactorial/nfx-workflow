@@ -1,8 +1,7 @@
 <!-- Spec: implement-skill. Behaviour changes go through it. -->
 
-How a run verifies what was built. `build-loop.md` step 4 sends you here, and steps 6 and 8 and the
-milestone run send their verification to that step. For a change with a `Repo:` line (its own, or
-a new spec's header), every git command here runs in that repo. Do these sub-steps, in this order:
+How a run verifies what was built. For a change with a `Repo:` line (its own, or a new spec's
+header), every git command here runs in that repo. Do these sub-steps, in this order:
 
 - **Run the checks.**
   - If the project's CLAUDE.md names a build agent, spawn it yourself, from this session.

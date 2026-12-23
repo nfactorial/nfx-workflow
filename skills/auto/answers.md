@@ -1,10 +1,12 @@
 <!-- Spec: auto-answers. Behaviour changes go through it. -->
 # Auto run: the user's answers
 
-Read by `/nfx:auto answer`, in an interactive session. It reads `../implement/milestone-run.md`'s rules (*Names*, *The list*, the answerer's options, brief and verdict handling, the
-report file, the run's own files), `../implement/milestone-answers.md` (M11),
+The procedure for answering an auto run's report, in an interactive session. It reads
+`../implement/milestone-run.md`'s rules (*Names*, *The list*, the answerer's options, brief and
+verdict handling, the report file, the run's own files), `../implement/milestone-answers.md` (M11),
 `../implement/build-loop.md` (at M11), `../spec/auto.md` (the auto report's layout),
-`../spec/SKILL.md` (its update mode) and `../spec/lifecycle.md` (`L-lint`), then the
+`../implement/milestone-complete.md` (at the merge), `../implement/run-records.md` (the exclude
+file's format), `../spec/SKILL.md` (its update mode) and `../spec/lifecycle.md` (`L-lint`), then the
 auto report, and none of M0 to M10. "Step 0" means the baseline step of
 `../implement/build-loop.md`, which says which changes are foreign or transient.
 
@@ -22,15 +24,25 @@ spec, and "the report file" as the auto report.
    the Python command (`L-python`) and run `<python> <skill folder>/driver.py --recover` with
    it from the repo root and give its output. A non-zero exit ends the session with that output,
    changing nothing more. The tree check then runs on the recovered checkout.
-2. **The tree** is checked before any branch is switched to: a tree with changes that are
+2. **Recovery patches:** each `<git dir>/nfx/interrupted-<started>.patch`, `<started>` opening
+   with a date and a `T`, is the uncommitted work of an interrupted session that no report names,
+   one just recovered included; a numbered `interrupted-<n>.patch` there is already kept, so not
+   asked. Ask about each, oldest first, with its path, when its session started and the files it
+   changes (`git apply --numstat <patch>`; on failure say the patch can't be read): **keep it**
+   (renamed `kept-<started>.patch` there, saying where and that `git apply <path>` brings the work
+   back; if that name is taken it stays as it is, saying so) · **discard it** (deleted) ·
+   *for later* (left, and asked again next time). A patch is deleted only on its own *discard it*.
+   The answers go in no report and touch neither the tree nor a branch; whatever they are, go on.
+3. **The tree** is checked before any branch is switched to: a tree with changes that are
    not foreign or transient (step 0) ends the session, saying which, and nothing is switched.
-3. **The run branch** (`L-auto-branch`) is found: the checked-out branch when it is a run
+4. **The run branch** (`L-auto-branch`) is found: the checked-out branch when it is a run
    branch (`auto/…` with no `--` in its name); a side branch (`auto/…` with `--`) or a
    `milestone/…` branch checked out ends the session, naming it; otherwise the only run branch.
-   With none, say so and end, changing nothing; with more than one, name them and end.
-4. **The report** is `<git dir>/nfx/auto-<date>.md` (`git rev-parse --git-dir`), `<date>` being
+   With none, say so and end, changing nothing more, and include what was done with each
+   recovery patch; with more than one, name them and end.
+5. **The report** is `<git dir>/nfx/auto-<date>.md` (`git rev-parse --git-dir`), `<date>` being
    the found branch's. A missing report ends the session, saying so, still without switching.
-5. Only once the lock, the tree and the report have passed is the found run branch switched to,
+6. Only once the lock, the tree and the report have passed is the found run branch switched to,
    when it is not already checked out.
 
 ## The items asked
@@ -96,31 +108,43 @@ dropped). In order:
 2. When *revert that change's commits first, then merge* was chosen, revert that change's
    commits on the run branch, its fold commit included (naming them from the report). If a later
    change on the branch is blocked by or built on it, list both and merge nothing.
-3. If the user's answers changed the code (a revert included), run the full verification once (a
-   failure is handled as in *complete it*).
+3. If the user's answers changed the code (a revert included), run the full verification once,
+   passing as *A passing verification* says (a failure is handled as in *complete it*).
 4. Record the follow-ups still unrecorded, as *complete it* does, and commit them on the run
    branch.
-5. `git switch <base>`, the base branch being the name before ` @ ` in the report's **Base:**
-   line, noting its commit, and `git merge --no-ff` the run branch. On a conflict, tell the user
-   that the base branch is checked out mid-merge, list the conflicted files, and say the run
-   branch and its folder are intact. Offer two ways on: resolve the files and commit the
-   merge, then say so; or abort. Once the user says the merge is committed, check that the
-   base's `HEAD` is a merge commit whose second parent is the run branch's tip and that no
-   merge is in progress, then carry on from step 6 (a failed verification there still resets
-   to the commit noted here); a check that fails says what it found and waits again. Never
-   resolve, commit or abort the merge on your own. On abort, run `git merge --abort` and
-   end, saying the base is back where it was and the run branch and folder are intact, and
-   giving `/nfx:auto answer` to complete it later. This holds in the same session only; a
-   later session starts the answers command afresh.
-6. Verify the merged result (the base may have moved since the run). A failure undoes the merge
-   (`git merge --abort` before it is committed, else reset the base branch to the commit noted
-   in step 5, which is before anything is pushed) and comes to the user.
+5. `git switch <base>`, the base branch being the name before ` @ ` in the report's **Base:** line,
+   and `git merge --no-ff` the run branch. On a conflict, tell the user that the base branch is
+   checked out mid-merge, list the conflicted files, and say the run branch and its folder are
+   intact. Offer two ways on: resolve the files and commit the merge, then say so; or abort. Once
+   the user says the merge is committed, check that the base's `HEAD` is a merge commit whose
+   second parent is the run branch's tip and that no merge is in progress, then carry on from step
+   6; a check that fails says what it found and waits again. Never resolve, commit or abort the
+   merge on your own. On abort, run `git merge --abort` and end, saying the base is back where it
+   was and the run branch and folder are intact, and giving `/nfx:auto answer` to complete it
+   later. This holds in the same session only; a later session starts the answers command afresh.
+6. Verify the merged result: check the merge commit and verify it as
+   `../implement/milestone-complete.md`'s step 3 says, the run branch standing for the milestone
+   branch and step 7 here for its step 4, with these differences:
+   - The merged result is always verified, in full (`build-loop.md`'s step 4, the project's
+     build agent included), with no comparison that skips it, because the run's folds come after
+     its verifications and the base may have moved. It passes as *A passing verification* says.
+   - When it fails, nothing is pushed, the run branch, the report and its folder stay as they
+     are, the failures are listed, and the two ways on are offered. *Undo the merge*, only when
+     the user chooses it, ends as step 5's abort does, giving `/nfx:auto answer`. *Fix it on the
+     base* requires that nothing is uncommitted outside the files the session's exclude file
+     lists; once its verification passes, go on to step 7.
 7. Push the base branch, as `L-commit-ask` says.
 8. Before deleting the run's folder `<git dir>/nfx/auto-<date>/`, move the patch of every
    overridden **W** item and of every interrupted session's **W** item answered *keep the
-   patch*, which it holds, to `<git dir>/nfx/` beside it, saying where. Then
+   patch*, and each patch an overridden **M** item names, all of which it holds, to
+   `<git dir>/nfx/` beside it, saying where. Then
    delete the run branch, the report and the folder. List the side branches (`auto/<date>--…`)
    and delete each one the user doesn't keep, bar the side branch of an overridden **W** item.
+
+**A passing verification** (steps 3 and 6, and each one after a fix on the base) is one in
+which every check ran and passed, or whose only failures are ones that an **M** item the report
+records as overridden names. When it is unclear whether a failure is one of those, it has not
+passed. One that can't run, or stops before every check has run, has not passed.
 
 ## A failed human check
 

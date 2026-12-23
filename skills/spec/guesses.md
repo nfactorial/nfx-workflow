@@ -2,10 +2,7 @@
 # The trail of guesses
 
 How a fold commit records the guesses it folds, and how a later commit settles one
-(`L-assumed`). Read by a fold (`fold.md`), by a milestone run's M9, by auto build's finish session
-at its fold, and by any session that confirms or overturns a guess. Versioned with
-[template.md](template.md); this file states no version of its own. A **guess** is defined in
-[terms.md](terms.md).
+(`L-assumed`). A **guess** is defined in [terms.md](terms.md).
 
 ## Guesses in git `L-assumed`
 

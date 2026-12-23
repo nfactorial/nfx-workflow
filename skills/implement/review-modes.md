@@ -1,7 +1,7 @@
 <!-- Spec: spec-reviewer. Behaviour changes go through it. -->
 
-The spec reviewer's modes after a review: `agents/spec-reviewer.md` sends you here, and what that
-file says of a re-review or a fix check still holds.
+The spec reviewer's modes after a review. What `agents/spec-reviewer.md` says of a re-review or a
+fix check still holds.
 
 - **Re-review**, after a fix round: you're given the earlier findings, the round's two snapshot
   trees and the files changed between them. Read the round's diff yourself with

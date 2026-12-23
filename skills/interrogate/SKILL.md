@@ -60,6 +60,11 @@ those four for an answer in a spec. This skill is the procedure.
   questions so that a plain "yes" accepts the recommendation.
 - **Push back once** if an answer conflicts with an earlier decision, a stated constraint or
   the code. Then accept the user's call.
+- **A round stops as `L-wrong-question` says** when the user finds a question wrong. That is no
+  conflict to push back on: the agenda is then corrected for every decision that rested on the
+  assumption, those already settled included. The questions, the agenda and the running log are
+  corrected at once, and the documents with step 4's offer, as for any answer, or sooner if the
+  user asks.
 
 ## 3. Sort each answer as you go
 

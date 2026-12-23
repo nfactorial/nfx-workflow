@@ -2,11 +2,8 @@
 # Run records
 
 How a single-change run records itself so other runs see it: where the records live, what one
-holds, when a record is live, and when it goes. `build-loop.md` step 0, `report.md` (the
-`guesses` key) and `../spec/fold.md` steps 0 and 8 send you here; a milestone run reads it only
-for the check `milestone-start.md` M1 makes. A change with a `Repo:` line writes no record and never takes a worktree. `worktree.md`
-holds the rest, read only when the checkout is busy, a worktree is made or finished, or a run
-ends without a fold.
+holds, when a record is live, and when it goes. A change with a `Repo:` line writes no record
+and never takes a worktree. "Step N" means a step of `build-loop.md`.
 
 Every single-change run records itself, so another run can see it, whichever checkout it is
 in. The records live in `<common dir>/nfx/runs/`, where `<common dir>` is

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import deque
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -262,14 +263,15 @@ class Status:
         return Item(shown, doc.id, change.name, change.status,
                     delegation.content or None if delegation else None, blockers)
 
-    def references(self, doc: Doc, value: str | None) -> set[Node]:
-        """What the entries of a *Blocked by* value of `doc` name: a spec, or one of its changes."""
-        out: set[Node] = set()
+    def references(self, doc: Doc, value: str | None) -> list[Node]:
+        """What the entries of a *Blocked by* value of `doc` name, in order: a spec, or one of
+        its changes."""
+        out: list[Node] = []
         for entry in split_entries(value or ""):
             ref = read_blocker(self.specs, doc, entry)
             if ref is not None and ref.spec is not None:
-                out.add((norm_key(ref.spec.path),
-                         None if ref.change is None else change_key(ref.change)))
+                out.append((norm_key(ref.spec.path),
+                            None if ref.change is None else change_key(ref.change)))
         return out
 
     def not_yet_planned(self, doc: Doc, lines: list[tuple[int, str]],
@@ -362,30 +364,70 @@ class Status:
                                         self.scope.milestone.name)
         return [p for d in docs for p in self.not_yet_planned(d, d.section_lines("not yet planned"))]
 
+    def waitable(self, docs: list[Doc]) -> list[tuple[Node, Doc, Change | None]]:
+        """Each item of the documents that can wait, its *Blocked by* not yet read: an unbuilt
+        spec (no change) or one of its changes."""
+        out: list[tuple[Node, Doc, Change | None]] = []
+        for pick in self.picks(docs):
+            key = norm_key(pick.doc.path)
+            if pick.spec_item:
+                out.append(((key, None), pick.doc, None))
+            out += [((key, change_key(c.name)), pick.doc, c) for c in pick.changes]
+        return out
+
+    def waits_on(self, doc: Doc, change: Change | None) -> list[Node]:
+        """What the unbuilt spec, or its change, waits on: what its *Blocked by* names, and for
+        a change its own spec while that is not built. Reads the documents named."""
+        if change is None:
+            return self.references(doc, doc.blocked_by())
+        part = change.parts.get("blocked by")
+        refs = self.references(doc, part.content if part else None)
+        if doc.status != "built":
+            refs.append((norm_key(doc.path), None))
+        return refs
+
+    def chains_outside(self, refs: list[Node], under: set[str],
+                       skipped: list[Skipped]) -> dict[Node, list[Node]]:
+        """The items of known documents not `under` the paths that are reached by following
+        *Blocked by* from `refs`, each with what it waits on. Only the documents reached are
+        read; one that cannot be read goes to `skipped`."""
+        reached: dict[Node, list[Node]] = {}
+        read: set[str] = set()
+        items: dict[Node, tuple[Doc, Change | None]] = {}  # of the documents read
+        queue = deque(refs)
+        while queue:
+            node = queue.popleft()
+            key = node[0]
+            path = self.specs.known.get(key)
+            if path is None or key in under or node in reached:
+                continue
+            if key not in read:
+                read.add(key)
+                items |= {n: (d, c) for n, d, c in self.waitable(self.readable([path], skipped))}
+            if node in items:
+                reached[node] = self.waits_on(*items[node])
+                queue.extend(reached[node])
+        return reached
+
     def waiting(self, paths: list[Path], given: list[Node],
                 skipped: list[Skipped]) -> list[Waiting]:
         """Every spec and change among the items under the paths that waits, through any chain
-        of *Blocked by*, on the `given` specs and changes (a change waits on its own spec while
-        that spec is not built). A given one is listed only when it waits on another."""
-        found: list[tuple[Node, Waiting, set[Node]]] = []
-        for pick in self.picks(self.readable(self.documents(paths), skipped)):
-            doc, key, shown = pick.doc, norm_key(pick.doc.path), self.specs.show(pick.doc.path)
-            if pick.spec_item:
-                found.append(((key, None), Waiting(shown, None),
-                              self.references(doc, doc.blocked_by())))
-            for change in pick.changes:
-                part = change.parts.get("blocked by")
-                refs = self.references(doc, part.content if part else None)
-                if doc.status != "built":
-                    refs.add((key, None))
-                found.append(((key, change_key(change.name)), Waiting(shown, change.name), refs))
+        of *Blocked by*, on the `given` specs and changes, whichever known documents hold the
+        items between them. A given one is listed only when it waits on another."""
+        documents = self.documents(paths)
+        found = [(node, Waiting(self.specs.show(doc.path), change.name if change else None),
+                  self.waits_on(doc, change))
+                 for node, doc, change in self.waitable(self.readable(documents, skipped))]
+        outside = self.chains_outside([ref for _, _, refs in found for ref in refs],
+                                      {norm_key(p) for p in documents}, skipped)
+        chain = [(node, refs) for node, _, refs in found] + list(outside.items())
         waits: set[Node] = set(given)  # what is waited on, growing by what waits on it
         listed: set[Node] = set()
         grown = True
         while grown:
             grown = False
-            for node, _, refs in found:
-                if node not in listed and refs & waits:
+            for node, refs in chain:
+                if node not in listed and waits.intersection(refs):
                     listed.add(node)
                     waits.add(node)
                     grown = True

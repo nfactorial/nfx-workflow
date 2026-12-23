@@ -1,7 +1,8 @@
 # Spec: auto-run-lock. Behaviour changes go through it.
 """The auto run lock: the file `<git dir>/nfx/auto-running`, whether a process ID is live, and
-the recovery of a dead run (its uncommitted work set aside, the run's report told, the checkout
-returned to the run branch's last commit). Python 3 standard library only."""
+the recovery of a dead run, or of a session the driver killed (its uncommitted work set aside, the
+run's report told, the checkout returned to the run branch's last commit). Python 3 standard
+library only."""
 
 from __future__ import annotations
 
@@ -10,12 +11,12 @@ import os
 import re
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
-from common import (SESSION_HEADING, DriverError, Git, is_run_branch, local_time, report_file,
-                    say)
+from common import (SESSION_HEADING, Branches, DriverError, Git, is_run_branch, local_time,
+                    report_file, say)
 
 
 # --- The run lock ------------------------------------------------------------------------------
@@ -113,7 +114,8 @@ class RunInLock:
 @dataclass(frozen=True)
 class LockState:
     """The run lock's content: the driver's process, the base, the run branch, the session in
-    progress, the recovery under way and the run so far."""
+    progress, the recovery under way, the run so far and why the driver itself ended the session
+    in progress (None: it didn't, so a driver that is gone died)."""
 
     pid: int
     base: str
@@ -121,6 +123,7 @@ class LockState:
     session: SessionInLock | None
     recovery: RecoveryInLock | None = None
     run: RunInLock | None = None
+    cut_short: str | None = None
 
     def to_json(self) -> dict:
         data: dict = {"pid": self.pid, "base": self.base, "run_branch": self.run_branch,
@@ -135,6 +138,8 @@ class LockState:
             data["run"] = {"started": self.run.started, "sessions": self.run.sessions,
                            "progress": self.run.progress, "set_asides": self.run.set_asides,
                            "reading": self.run.reading}
+        if self.cut_short is not None:
+            data["cut_short"] = self.cut_short
         return data
 
 
@@ -155,13 +160,15 @@ def parse_lock(data: object) -> LockState | None:
     `pid` an integer, `base` a string, `run_branch` a string or null, `session` null or an
     object with all four of its fields and `log` absent or an absolute path, and `recovery`
     null, absent or an object with `n` an integer (or null: a recovery with no report section)
-    and `patch` a string or null, `run`
-    absent or an object with `started` a string, `sessions`, `progress` and `set_asides`
-    integers and `reading` a number or null, every field present."""
+    and `patch` a string or null, `cut_short` absent or a string or null, `run` absent or an
+    object with `started` a string, `sessions`, `progress` and `set_asides` integers and
+    `reading` a number or null, every field present."""
     if not isinstance(data, dict) or not {"pid", "base", "run_branch", "session"} <= data.keys():
         return None
     pid, base, run_branch = data.get("pid"), data.get("base"), data.get("run_branch")
-    if not (is_int(pid) and isinstance(base, str) and is_text_or_none(run_branch)):
+    cut_short = data.get("cut_short")
+    if not (is_int(pid) and isinstance(base, str) and is_text_or_none(run_branch)
+            and is_text_or_none(cut_short)):
         return None
     session: SessionInLock | None = None
     raw = data.get("session")
@@ -198,7 +205,7 @@ def parse_lock(data: object) -> LockState | None:
                 and (reading is None or is_number(reading))):
             return None
         run = RunInLock(started, *counts, reading)
-    return LockState(pid, base, run_branch, session, recovery, run)
+    return LockState(pid, base, run_branch, session, recovery, run, cut_short)
 
 
 def read_lock(path: Path) -> LockState | None:
@@ -272,10 +279,12 @@ def refuse_live_driver(state: LockState) -> None:
 # --- Recovering a dead run ---------------------------------------------------------------------
 
 class Recovery:
-    """Recovers a run whose driver died: sets the checkout's uncommitted work aside as a patch,
+    """Recovers a run whose driver died, or the checkout of a session the driver killed (the
+    lock's `cut_short` says why): sets the checkout's uncommitted work aside as a patch,
     tells the report, and returns the checkout to the run branch's last commit. Each step is
     printed. The patch, the lock's `recovery` and the report's section are all written before
-    the reset, so a recovery cut short leaves the work in the tree or in a patch the lock names."""
+    the reset, so a recovery cut short leaves the work in the tree or in a patch the lock names.
+    The branches and the one checked out are read once: only the last switch changes them."""
 
     def __init__(self, git: Git, git_dir: Path, lock: Path):
         self.git = git
@@ -288,8 +297,12 @@ class Recovery:
         if session is not None and process_is_live(session.pid):
             raise DriverError(f"a session of a dead run is still going (process {session.pid}): "
                               f"wait for it, or end it")
-        say(f"recovering a dead run: driver process {state.pid} is gone")
-        branch = self.run_branch_of(state)
+        if state.cut_short is not None:
+            say(f"recovering the checkout: {state.cut_short}")
+        else:
+            say(f"recovering a dead run: driver process {state.pid} is gone")
+        branches = self.git.read_branches()  # its own: a killed session may have changed them
+        branch = self.run_branch_of(state, branches)
         if state.recovery is not None:
             number, patch = state.recovery.n, state.recovery.patch
             say("an earlier recovery was cut short: going on from its number and patch")
@@ -301,22 +314,22 @@ class Recovery:
             number = self.next_number(branch)
             self.say_branch(branch, number)
             patch = self.set_work_aside(session, branch, number)
-            store_lock(self.lock, LockState(state.pid, state.base, state.run_branch, session,
-                                            RecoveryInLock(number, patch), state.run))
+            store_lock(self.lock, replace(state, recovery=RecoveryInLock(number, patch)))
             say(f"recorded the recovery in the lock (section {number or 'none'}, patch "
                 f"{patch or 'none'})")
-        self.tell_report(session, branch, number, patch)
-        return self.reset(state, branch)
+        self.tell_report(state, branches.checked_out, branch, number, patch)
+        return self.reset(state, branches, branch)
 
     @staticmethod
     def say_branch(branch: str | None, number: int | None) -> None:
         say(f"run branch: {branch or 'none'}; interrupted section number: {number or 'none'}")
 
-    def run_branch_of(self, state: LockState) -> str | None:
+    @staticmethod
+    def run_branch_of(state: LockState, branches: Branches) -> str | None:
         """The lock's run branch when it exists, else the only run branch that exists."""
-        if state.run_branch is not None and self.git.has_branch(state.run_branch):
+        if state.run_branch in branches.heads:
             return state.run_branch
-        runs = [name for name in self.git.branches() if is_run_branch(name)]
+        runs = [name for name in branches.heads if is_run_branch(name)]
         return runs[0] if len(runs) == 1 else None
 
     def report_of(self, branch: str | None) -> Path | None:
@@ -370,11 +383,12 @@ class Recovery:
         say(f"set the uncommitted work aside: {target}")
         return str(target)
 
-    def tell_report(self, session: SessionInLock | None, branch: str | None, number: int | None,
-                    patch: str | None) -> None:
+    def tell_report(self, state: LockState, checked_out: str | None, branch: str | None,
+                    number: int | None, patch: str | None) -> None:
         """Appends `## Session <n>: interrupted` to the run's report, once. With no `<n>` the
         patch path is only printed; with no session (the driver died between sessions) nothing
         was interrupted, and no section is written."""
+        session = state.session
         report = self.report_of(branch)
         if number is None or report is None or session is None:
             say("no interrupted section is written: " + (
@@ -387,12 +401,14 @@ class Recovery:
         if re.search(rf"^{re.escape(heading)}[ \t]*$", text, re.M):
             say(f"the report already holds '{heading}'")
             return
+        opening, why = (("The driver died during", "") if state.cut_short is None else
+                        ("The driver ended", f", because {state.cut_short}"))
         lines = [heading, "",
-                 f"The driver died during its session {session.number} (`{session.command}`), "
-                 f"started {session.started}, with {self.git.current_branch() or 'no branch'} "
-                 f"checked out. " + ("The session's uncommitted work is set aside and its "
-                                     "commits" if patch is not None else
-                                     "The session had no uncommitted work, and its commits")
+                 f"{opening} its session {session.number} (`{session.command}`), "
+                 f"started {session.started}, with {checked_out or 'no branch'} "
+                 f"checked out{why}. " + ("The session's uncommitted work is set aside and its "
+                                          "commits" if patch is not None else
+                                          "The session had no uncommitted work, and its commits")
                  + " stay on the run branch; the next sessions' pick decides what is done "
                  "with its work." + (f" Its log: {session.log}" if session_log else "")]
         if patch is not None:
@@ -406,23 +422,23 @@ class Recovery:
             raise DriverError(f"the report {report} can't be written: {error}") from error
         say(f"added '{heading}' to {report}")
 
-    def reset(self, state: LockState, branch: str | None) -> str | None:
+    def reset(self, state: LockState, branches: Branches, branch: str | None) -> str | None:
         """Resets the checkout (`git reset --hard`, `git clean -fd`) and switches to the run
         branch, or the base when there is none; a side branch is left as it is. Returns the
         run branch, None when the base is checked out."""
-        died_on = self.git.current_branch()
+        was_on = branches.checked_out
         target = branch if branch is not None else state.base
         self.git.out("reset", "--hard", "-q")
         self.git.out("clean", "-fdq")
-        if target == died_on:
+        if target == was_on:
             say(f"reset the checkout; {target} is checked out")
         else:
-            if not self.git.has_branch(target):
+            if target not in branches.heads:
                 raise DriverError(f"{target} is not a local branch: check out the branch the "
                                   f"run is to start from")
             self.git.out("switch", "-q", target)
-            say(f"reset the checkout; {died_on or 'a detached HEAD'} was checked out at the "
-                f"death: switched to {target}")
+            say(f"reset the checkout; {was_on or 'a detached HEAD'} was checked out: switched "
+                f"to {target}")
         return branch
 
 
@@ -436,6 +452,6 @@ def dead_lock(git_dir: Path) -> LockState | None:
 
 
 def recover_dead_run(root: Path, git_dir: Path, state: LockState) -> str | None:
-    """Recovers the dead run `state` names; returns the run branch left checked out (None: the
-    base)."""
+    """Recovers the checkout of the dead run, or killed session, `state` names; returns the run
+    branch left checked out (None: the base)."""
     return Recovery(Git(root), git_dir, lock_file(git_dir)).recover(state)

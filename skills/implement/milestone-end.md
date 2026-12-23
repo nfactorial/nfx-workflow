@@ -1,12 +1,7 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run: the end (M6 to M9)
 
-Read by a milestone run when M5 has finished its last change (`milestone-build.md`), in the end
-session M5 starts, or when M3 sends a re-run with nothing left to build straight to M6 or to M9
-(`milestone-start.md`). M9 ends by sending the run to M10
-(`milestone-report.md`).
-The run's rules are in `milestone-run.md` and M0 to M4 in `milestone-start.md`, which the run
-has read, and M5 in `milestone-build.md`. "Step N" means a step of `build-loop.md`.
+"Step N" means a step of `build-loop.md`.
 
 M6. **End reviews.** Run the reviews the project's CLAUDE.md requires before a commit, once,
     over the branch from the base, or on a re-run from the commit the last run ended at (for

@@ -1,10 +1,10 @@
 <!-- Spec: spec-skill. Behaviour changes go through it. -->
 # Auto plan
 
-Read by `/nfx:spec` when `auto` ends its target, after `auto.md`, `runs.md`, `terms.md`, `template.md`,
-`lifecycle.md`, `folders.md` and `later-work.md` (auto planning outlines milestones, creates specs
-and writes *Not yet planned* lines) and, for a milestone, `milestones.md`. "Step *n*" means a numbered step of `SKILL.md`. An
-interactive session never reads this file.
+Before step 1, read `auto.md`, `runs.md`, `terms.md`, `template.md`, `lifecycle.md`,
+`folders.md` and `later-work.md` (auto planning outlines milestones, creates specs and writes
+*Not yet planned* lines) and, for a milestone, `milestones.md`. "Step *n*" means a numbered step
+of `SKILL.md`.
 
 `/nfx:spec <feature> auto` plans a feature's next work with no user present, as `/nfx:auto`'s
 driver runs it. It follows [auto.md](auto.md) (`L-auto-branch`, `L-auto-report`,
@@ -22,7 +22,7 @@ session's section: its heading (`## Session <n>: <command>`, `L-auto-report`, `<
 section's number plus one, or 1) and the commit it starts at.
 
 **Its work**, the first that applies, leaving out waiting work (`L-auto-waiting`), read from
-`spec_lint.py --status <feature> --json`:
+`python3 <rules folder>/scripts/spec_lint.py --status <feature> --json` (`L-python`):
 
 1. the first `draft` pending change or unbuilt spec of the feature, in status mode's order: it
    plans that work, and its *Unanswered questions* are its first questions

@@ -1,12 +1,9 @@
 <!-- Spec: auto-build. Behaviour changes go through it. -->
 # Auto build: the build session
 
-Read by `/nfx:implement` when `auto` ends its arguments with no `finish` before it, after
-`pick.md`. It follows `../spec/auto.md` (read it first, with `terms.md`: the report cites
-the item letters) and states its steps in order, "step *n*" a numbered step of
-`build-loop.md`, read when starting: they run as written there, but for the differences this
-file gives. The finish session (`auto-finish.md`) reviews, verifies, pre-checks and folds what
-this session commits. A milestone run reads neither file.
+It follows `../spec/auto.md` (read it first, with `terms.md`: the report cites the item
+letters) and states its steps in order, "step *n*" a numbered step of `build-loop.md`, read
+when starting: they run as written there, but for the differences this file gives.
 
 `/nfx:implement <feature> [deep] auto`, `auto` last, builds one change with no user
 present, as `/nfx:auto`'s driver runs it. `<feature>` is a feature folder, or a one-file
@@ -71,10 +68,12 @@ clean` or a stash.
   change slug of `run-records.md`'s record name (the spec's ID for a new spec). A set-aside
   change waits itself (`L-auto-waiting`): record it as a **W** item naming its side branch or
   patch, with its findings as **M** items, and under the **W** item the work waiting on it that
-  the session can see: each item of status mode's output for its feature (its folder, or its
-  one-file spec) blocked by the change, directly or through another, the chain followed as the
-  pick follows it. Then rewrite *Your turn* (`L-auto-report`), give the chat the change, its
-  side branch or patch and the report's path, and end: no finish session follows.
+  the session can see: what
+  `python3 <rules folder>/scripts/spec_lint.py --status <feature> --waiting <change>`
+  (`L-python`) lists for its feature (its folder, or its one-file spec), the change given as
+  `pick.md` gives one. When it exits 2, record its message in place of the list and carry on. Then
+  rewrite *Your turn* (`L-auto-report`), give the chat the change, its side branch or patch and
+  the report's path, and end: no finish session follows.
 - **Commit** the change's own files on the branch with its `Spec:` and `Spec-Change:` trailers
   (`L-trailers`). If a hook refuses the commit, send the hook's output to the implementer once,
   then a fix check (step 8); if it still fails, set the change aside.

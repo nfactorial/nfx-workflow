@@ -1,6 +1,6 @@
 <!-- Spec: implement-skill. Behaviour changes go through it. -->
 
-The shape of a single run's report. `single.md`'s step 7 reads it.
+The shape of a single run's report.
 
 It is read top to bottom and ends at the user's prompt, so it has two parts: first
 what the user reads through, then everything they have to respond to, with the most important last,

@@ -1,9 +1,9 @@
 # Spec: auto-status. Behaviour changes go through it.
 """Says what the auto run in this repo is doing now: `python status.py`, run from inside the
 repo with no arguments. It reads the run lock, the running session's log, the run branch and
-the run's report, prints them on stdout and exits 0; outside a git repo, or with an argument,
-it prints `nfx:auto: <reason>` on stderr and exits 1. It changes nothing. Python 3 standard
-library only."""
+the run's report, or, with no run going, the last stop, prints them on stdout and exits 0;
+outside a git repo, or with an argument, it prints `nfx:auto: <reason>` on stderr and exits 1. It
+changes nothing. Python 3 standard library only."""
 
 from __future__ import annotations
 
@@ -14,8 +14,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import driver  # noqa: E402  (beside this file)
 import runlock  # noqa: E402  (beside this file: the lock reading must agree with the driver's)
+from common import (DriverError, Git, common_git_dir, format_percent,  # noqa: E402
+                    is_run_branch, read_last_stop, report_file)
 
 STEP_COUNT = 5
 SUMMARY_LIMIT = 100
@@ -125,22 +126,22 @@ def your_turn(report: Path) -> list[str] | None:
 def run_line(run: runlock.RunInLock | None) -> str:
     if run is None:
         return "run: not recorded"
-    reading = "none" if run.reading is None else driver.format_percent(run.reading)
+    reading = "none" if run.reading is None else format_percent(run.reading)
     return (f"run: started {run.started}, {run.sessions} sessions, {run.progress} with "
             f"progress, {run.set_asides} set work aside, 7-day reading {reading}")
 
 
-def branch_line(git: driver.Git, state: runlock.LockState) -> str:
+def branch_line(git: Git, state: runlock.LockState) -> str:
     if state.run_branch is None:
         return f"branch: none yet, base {state.base}"
     try:
         count = git.out("rev-list", "--count", f"{state.base}..{state.run_branch}")
-    except driver.DriverError:
+    except DriverError:
         return f"branch: {state.run_branch}, base {state.base}"
     return f"branch: {state.run_branch}, base {state.base}, {count} commits since the base"
 
 
-def live_run_lines(git: driver.Git, git_dir: Path, state: runlock.LockState) -> list[str]:
+def live_run_lines(git: Git, git_dir: Path, state: runlock.LockState) -> list[str]:
     lines = [run_line(state.run), branch_line(git, state)]
     if state.session is None:
         lines.append("between sessions")
@@ -150,32 +151,34 @@ def live_run_lines(git: driver.Git, git_dir: Path, state: runlock.LockState) -> 
         lines.extend(step_lines(state.session.log))
     section = None
     if state.run_branch is not None:
-        section = your_turn(driver.report_file(git_dir, state.run_branch))
+        section = your_turn(report_file(git_dir, state.run_branch))
     lines.extend(section if section is not None else ["report: none yet"])
     return lines
 
 
 def status_lines(cwd: Path) -> list[str]:
     """The lines that say what the run in the repo `cwd` is in is doing."""
-    git = driver.Git(cwd)
-    try:
-        common = git.out("rev-parse", "--git-common-dir")
-    except driver.DriverError as error:
-        raise driver.DriverError(f"{cwd} is not in a git repo ({error})") from error
-    git_dir = (cwd / common).resolve()
+    git_dir = common_git_dir(cwd)
+    git = Git(cwd)
     lock = runlock.lock_file(git_dir)
     try:
         state = runlock.read_lock(lock)
-    except driver.DriverError:
+    except DriverError:
         return [f"{lock}: a lock that can't be read"]
     if state is None:
         lines = ["no run is going"]
-        runs = [name for name in git.branches() if driver.is_run_branch(name)]
+        stop = read_last_stop(git_dir)
+        if stop is not None:
+            lines.append(f"last stop: {stop.stopped}, {stop.reason}")
+        runs = [name for name in git.branches() if is_run_branch(name)]
         if runs:
             last = max(runs)
-            lines.append(f"last run: {last}, report {driver.report_file(git_dir, last)}")
+            lines.append(f"last run: {last}, report {report_file(git_dir, last)}")
         return lines
     if not runlock.process_is_live(state.pid):
+        if state.cut_short is not None:
+            return [f"the run stopped: {state.cut_short}, and its recovery did not finish: "
+                    f"/nfx:auto, or /nfx:auto answer, finishes it"]
         return [f"the run's driver died (process {state.pid}): /nfx:auto, or /nfx:auto answer, "
                 f"recovers it"]
     return live_run_lines(git, git_dir, state)
@@ -184,9 +187,9 @@ def status_lines(cwd: Path) -> list[str]:
 def main(argv: list[str], cwd: Path | None = None) -> int:
     try:
         if argv:
-            raise driver.DriverError(f"status takes no arguments, not {' '.join(argv)}")
+            raise DriverError(f"status takes no arguments, not {' '.join(argv)}")
         lines = status_lines((cwd or Path.cwd()).resolve())
-    except driver.DriverError as error:
+    except DriverError as error:
         print(f"nfx:auto: {error}", file=sys.stderr, flush=True)
         return 1
     print("\n".join(lines), flush=True)

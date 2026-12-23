@@ -97,13 +97,6 @@ naming, tags, verification), follow those and use these files for everything the
 
 ### Content
 
-- **The body is the record; a pending change is the spec.** `T-record` The body describes the
-  thing as built, for a future session asking "how does this work and what's fixed?". A
-  pending change is what an implementer works from. A new thing's spec is all pending work until
-  it is built.
-- **Background, not source.** `T-background` The header links the design and technical docs;
-  never copy their reasoning into the spec, or they drift. A constraint's one-clause *because*
-  (`T-because`) is the only reasoning a spec holds.
 - **Self-contained.** `T-self` The spec alone, with the code and CLAUDE.md, is enough to build
   from. Every decision, constraint and value needed to build is stated in the spec, including
   what it requires of the things it references. What other things built is reached through
@@ -149,7 +142,8 @@ naming, tags, verification), follow those and use these files for everything the
   a single *because* clause when the reason helps the implementer handle cases the rule
   doesn't name: "door positions are stored in room-local space, because rooms are moved at
   runtime". It states a fact about the system as it is now, never a past or rejected approach
-  ("because the world-space version broke" is history). Longer reasoning lives in the design
-  doc. Naming a rejected approach primes the implementer toward it, so rejected approaches
-  live in the technical doc. Phrase constraints and guardrails positively: what the code
-  does, not what it doesn't.
+  ("because the world-space version broke" is history). That one clause is the only reasoning
+  a spec holds: the design and technical docs' reasoning stays in them. Longer reasoning lives
+  in the design doc. Naming a rejected approach primes the implementer toward it, so rejected
+  approaches live in the technical doc. Phrase constraints and guardrails positively: what the
+  code does, not what it doesn't.

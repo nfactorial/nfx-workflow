@@ -1,9 +1,9 @@
 <!-- Spec: spec-skill. Behaviour changes go through it. -->
 # The assumption trail
 
-Read by `/nfx:spec` for `trail <target>`, in place of SKILL.md's steps 1 to 4. It lists the
-guesses behind a spec, a feature folder or a code file, from git, so a trace goes from the code
-to the guess it came from. It reads `guesses.md` (`L-assumed`) and no other rule file (not
+The procedure of `trail <target>`, in place of SKILL.md's steps 1 to 4. It lists the guesses
+behind a spec, a feature folder or a code file, from git, so a trace goes from the code to the
+guess it came from. It reads `guesses.md` (`L-assumed`) and no other rule file (not
 `template.md`, `lifecycle.md` or `milestones.md`), and it edits no spec, index or other
 document. It reports what git holds and never infers a guess from a spec's text.
 

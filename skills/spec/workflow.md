@@ -20,30 +20,7 @@ beside it, the folder this file is in.
   is vibe-coded (a UI bench, a prototype) skips it entirely: build, show, iterate, with no
   specs and no `/nfx:implement`. Its output, e.g. a UI handoff, can still feed a real project's
   plan phase.
-- **Explore (optional):** before design, when the direction isn't clear yet: a review of what
-  exists, competing directions, mockups on real data (`/nfx:mockup`). The work is throwaway, but
-  what it produces is kept in `exploration/` and feeds the design doc.
-- **Design:** the design doc, a high-level definition of what the user wants.
-- **Plan:** make the next change unambiguous: answer its questions, and run spikes where needed
-  (`/nfx:interrogate`, `/nfx:spec`).
-- **One spec per thing:** a change to a built thing is a pending change in that thing's spec,
-  and a new thing is a new spec.
-- **Plan just in time:** a change is planned just before it is built, and later ones stay
-  one-line entries in the index; when the user orders later work into milestones, each ending
-  in something the user can see or run, the next is planned as a whole (`L-milestone`).
-- **Work found along the way** is a new pending change or a new spec, never added to a change
-  already planned.
-- **Implement:** one change at a time, from the spec alone (`/nfx:implement`), one session per
-  change, with `/clear` between them as `L-commit-ask` allows.
-- **Back to plan:** a change that fails or is unacceptable because of the spec.
-- **A milestone at once:** when the user asks for one instead, `/nfx:implement` builds all its
-  changes as one run on a milestone branch and brings what it would have asked to the run's end
-  (`L-milestone-run`).
-- **Tune:** values found by feel or eye, in the main session with the user; the final values
-  are recorded in the spec.
-- **The spec rules** start from [template.md](template.md) (what a spec holds) and
-  [lifecycle.md](lifecycle.md) (how work is shaped and moves), whose *Rules kept in other files*
-  maps the rest. Older specs are converted when next touched (`L-convert-what`).
+- **One session per change,** with `/clear` between them as `L-commit-ask` allows.
 
 ## Documents
 
@@ -78,6 +55,26 @@ project that uses `docs/` is followed.
   ambiguity no longer exists, and the question is deleted.
 - A question is never stored together with its answer, in any document.
 - An answered question is never moved into the technical doc, or anywhere else.
+
+## Wrong questions
+
+**A question the user finds wrong stops the questions.** `L-wrong-question`
+
+- It applies when the user's reply to a question says, in any words, that the question is wrong,
+  makes no sense to them or rests on something untrue ('this doesn't make sense', 'this sounds
+  like the framework is incorrect'). A reply that gives an answer no option offered is an answer.
+  A reply asking only what the question means is answered, and the question asked again.
+- The session asks nothing more of that round or walk-through, and acts on none of its answers
+  yet. It records the item as unanswered, never as the nearest option.
+- It finds the assumption the question rests on, and where that came from: the design doc, a
+  spec, an earlier answer, the code, or its own reading. It checks the assumption against that
+  source.
+- It tells the user the assumption, its source and whether the source bears it out, and lists
+  what else rests on it: decisions already made, text already written, and questions still to
+  ask.
+- It settles the assumption with the user, in prose, before anything else. Then it corrects what
+  rested on it, the design doc first when that was wrong, drops or rewrites the questions it
+  reached, and carries on with the rest. Answers that don't rest on it stand.
 
 ## Edits outside a change
 
@@ -114,10 +111,7 @@ project that uses `docs/` is followed.
 
 - A session that chooses its Python command chooses `python3` when `python3 --version` exits 0,
   else `python`.
-- A skill's script call is written with `python3`, or with `<python>` in a skill that has the
-  session make that choice first.
-- Each such call, or the skill's one sentence making the choice, cites this rule by its ID instead
-  of naming an alternative command or restating the choice.
+- A call written with `python3` or `<python>` is run with the command chosen.
 
 ## Commits
 

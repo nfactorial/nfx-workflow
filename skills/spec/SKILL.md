@@ -48,31 +48,62 @@ compaction too.
 - Read the code the work touches; in update mode, check the body's claims against it.
 - Use what the conversation has settled (an implementer's report, tuning); don't re-ask it.
 
-## 2. Shape the work, and agree it before writing
+## 2. Shape the work, and ask what only the user can settle
 
 **For a `Milestone <name>` target or a feature whose index has milestones,** read
 `milestone-plan.md`, even when this step is skipped, and follow it at steps 2 to 4.
 
-Propose briefly:
+### The shape
+
+The shape holds:
 - **The work:** a new thing or a change (`T-newthing`), buildable and checkable in one session;
-  if more, the split: what comes now, what becomes *Not yet planned* lines.
+  if more, the split. Outside a milestone a split leaves its first part as a pending change, or a
+  new spec, and each other part as a *Not yet planned* line (`L-just-in-time`), leaving out
+  nothing the user named. In a milestone every part is planned.
 - **Which thing it belongs to** (`T-one`, `T-own`, `T-users`), where a new spec lives
   (`T-folders`, `T-feature`), and its ID (`T-id`).
-- **Code with no spec that the work specifies:** its small spec, written first (`T-nospec`);
-  ask where it goes when unclear.
+- **Code with no spec that the work specifies:** its small spec, written first (`T-nospec`).
 - **Other specs a change edits** (`T-change`): name each; an old-format one is converted first.
 - **Modules** (prefer deep ones), their requirements and acceptance criteria (`T-acceptance`).
-- **Blocked by** (`T-refs`, `L-built`). Ask: "are these blocking edges right?"
-- **Unsettled decisions** → *Unanswered questions* (`L-questions`); with several, suggest
-  `/nfx:interrogate`.
+- **Blocked by** (`T-refs`, `L-built`) and the build order.
+- **Unsettled decisions:** asked (below); one left for later goes to *Unanswered questions*
+  (`L-questions`); with several, suggest `/nfx:interrogate`.
 - **Spikes** (`L-spike`), for platform event behaviour (focus, pointer vs touch, timing) too.
 - **Values found by feel or eye** → knobs (`L-knobs`), and a tuning change (`L-tune-change`)
   unless human-check tweaks (`L-tweak`) will settle them.
 - **Delegation:** the implementer and review (`T-minimum`), with a one-line reason.
 
-Use AskUserQuestion for discrete choices, and wait for agreement before writing. In update
-mode, skip this step when the work only folds, records follow-ups as *Not yet planned* lines,
-or brings the body in line with the code. A follow-up the user asks to plan now is shaped here.
+### What is asked, and when to write
+
+Sort each choice the shape holds:
+- **Decided by the rules, never asked:** how the work is split into changes and which part comes
+  first, the build order, the *Blocked by* edges, a new thing or a change (`T-newthing`), which
+  spec the work belongs to, where a new spec or a small one for code with no spec lives
+  (`T-folders`, `T-feature`), its ID, and the delegation.
+- **Asked,** discrete choices with AskUserQuestion: what to work on, when the target and the
+  conversation leave more than one candidate; what is in scope, when the work would leave out
+  something the user named or take in something they didn't (a conversion, or planned work added
+  to a milestone, among them); and any design or behaviour the design doc, the specs and the
+  conversation don't settle, an interface or data format other work will follow included.
+
+A choice in neither list is asked only when it affects scope, design or behaviour, as one of the
+second list; any other is decided and reported. A technical choice reasoning can't settle gets a
+spike (`L-spike`), not a question.
+
+When the user has named the work (a change, a spec, a milestone, a *Not yet planned* line, or a
+description in the conversation) and nothing on the second list is open, write with no question
+and no wait. Otherwise write once each of those questions is answered or left for later, and ask
+for no further agreement to the shape. An answer that changes what is asked about next is
+followed by those questions first. A question the user leaves for later is finished with: the
+work is written as `draft` with it under *Unanswered questions*, and a question that depends on
+it is written there too, unasked. A request to see the shape before anything is written is
+followed.
+
+The questions stop as `L-wrong-question` says when the user finds one wrong.
+
+In update mode, skip this step when the work only folds, records follow-ups as *Not yet planned*
+lines, or brings the body in line with the code. A follow-up the user asks to plan now is shaped
+here.
 
 ## 3. Write
 
@@ -106,12 +137,20 @@ leaves; the index needs no other edit.
 **Commit what you wrote** (planning, answers folded in, a new spec or change), once it lints
 clean, as `L-commit-ask` says: by path, only the documents this session edited (`git add --
 <paths>`, then `git commit -- <paths>`), with their trailers (`L-trailers`). A fold makes its own
-commit instead. When `L-commit-ask` says to wait, step 4 says what is waiting.
+commit instead. When `L-commit-ask` has you ask, give step 4's shape lines before asking; when it
+says to wait, step 4 says what is waiting.
 
 ## 4. Report
 
-Summarise what changed, without pasting the spec. Then a row per spec of the feature and per
-pending change, from their headers and headings:
+Summarise what changed, without pasting the spec.
+
+**Report the shape,** in place of having it agreed: one line for each choice the rules decided
+that could have gone another way (a split, an order, an edge, a place, a new thing or a change),
+with what was decided and its reason, naming the rule when one decided it. A choice with one
+possible answer gets no line. A reply that changes one is made as an edit to what was written.
+
+Then a row per spec of the feature and per pending change, from their headers and
+headings:
 
 | Spec / change | Status | Delegation | Why | Blockers |
 |---|---|---|---|---|

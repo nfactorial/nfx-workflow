@@ -1,15 +1,13 @@
 <!-- Spec: auto-mode. Behaviour changes go through it. -->
 # Auto mode
 
-Read by `/nfx:spec` and `/nfx:implement` when `auto` is the last word of their arguments:
-`/nfx:spec <feature> auto`, `/nfx:implement <feature> auto` and `/nfx:implement <feature> finish
-auto`. Only `/nfx:auto`'s driver
-starts a session this way; neither skill's `argument-hint` shows it, because a session the user
-is in asks them instead. Each skill's own auto-mode steps say what it does; this file holds
-what the sessions of one run share: the branch, the report, the work that waits on the user,
-and where the rules auto mode sets aside are stated. "Milestone run" rules are
-`L-milestone-run` in `runs.md`, and `../implement/milestone-run.md` holds its
-report's items.
+Auto mode is `auto` as the last word of a skill's arguments: `/nfx:spec <feature> auto`,
+`/nfx:implement <feature> auto` and `/nfx:implement <feature> finish auto`. Only `/nfx:auto`'s
+driver starts a session this way; neither skill's `argument-hint` shows it, because a session the
+user is in asks them instead. This file holds what the sessions of one run share: the branch,
+the report, the work that waits on the user, and where the rules auto mode sets aside are
+stated. "Milestone run" rules are `L-milestone-run` in `runs.md`, and
+`../implement/milestone-run.md` holds its report's items.
 
 ## What a session in auto mode does
 

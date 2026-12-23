@@ -1,10 +1,6 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run: the report (M10)
 
-Read by a milestone run at M10, where `milestone-end.md` sends it. M10 ends the run by telling
-the user to start the answers (M11, `milestone-answers.md`) in a new session.
-The run's rules are in `milestone-run.md`, which the run has read.
-
 M10. **Report**, in the chat and in the report file: copy this skeleton and fill it in. It holds
     the order of the report's parts, and the bullets after it what fills each.
 

@@ -1,11 +1,8 @@
 <!-- Spec: spec-rules. Behaviour changes go through it. -->
 # Later work
 
-The body rules for later work: *Not yet planned* lines and milestones. Read this file, with
-`template.md`, when the work writes a *Not yet planned* line or a milestone, as a milestone plan,
-an outline and the fold do; audits and conversions read it too. Its rules are versioned with
-[template.md](template.md) (`L-version`), and this file states no version of its own. A rule is
-cited by the ID in backticks after its lead.
+The body rules for later work, *Not yet planned* lines and milestones, versioned with
+[template.md](template.md) (`L-version`). A rule is cited by the ID in backticks after its lead.
 
 - **Later work waits as one line.** `T-not-yet` A *Not yet planned* line says what the later
   work does and which spec it belongs to. A line about a thing with a spec goes in its

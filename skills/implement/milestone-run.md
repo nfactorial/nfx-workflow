@@ -1,23 +1,15 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run
 
-Read by `/nfx:implement` when its argument names a milestone. "Step N" means a step of
-`build-loop.md`; the rules folder is `../spec`, which its SKILL.md names, and rule IDs are
-in its `template.md`, `lifecycle.md` and the files `lifecycle.md`'s last section maps.
+"Step N" means a step of `build-loop.md`; the rules folder is `../spec`, which its SKILL.md
+names, and rule IDs are in its `template.md`, `lifecycle.md` and the files `lifecycle.md`'s last
+section maps.
 Read `runs.md`, `feedback.md` and `terms.md` before M3. A run, not an answers session, reads
 `milestone-start.md` once it has read the rules below, and follows it from M0.
 
-M0 to M10 are in six files, read as the run reaches them: this one holds the rules below, and
-`/nfx:implement` reads it for a milestone; `milestone-start.md` holds M0 to M4, read by a run
-once it has read the rules, and never by an answers session; `milestone-build.md` M5 (read at
-M5), `milestone-end.md` M6 to M9 (read at M6), `milestone-report.md` M10, which M10's line in
-`milestone-end.md` reads, and `milestone-resume.md` what M1 does when the milestone branch is
-checked out, and what a build session resumed does. M11 is in `milestone-answers.md`, and its *Complete it* in `milestone-complete.md`. A seventh file,
-`milestone-compacted.md`, holds what a session of the run does after a compaction, and is read
-only then. The answers are a session of their
-own by default (`/nfx:implement <feature> Milestone <name> answers`, started as M10 tells),
-which reads the run's rules, then `milestone-answers.md` (M11), the report file first and
-`build-loop.md` at M11, and none of M0 to M10.
+The answers are a session of their own by default (`/nfx:implement <feature> Milestone <name>
+answers`), which reads the run's rules, then `milestone-answers.md` (M11), the report file first,
+`build-loop.md` at M11 and `run-records.md` for its exclude file's format, and none of M0 to M10.
 
 `/nfx:implement <feature> Milestone <name> [deep]` builds every change and new spec whose
 **Milestone:** part names that milestone (`T-milestone`), as one run on a milestone branch

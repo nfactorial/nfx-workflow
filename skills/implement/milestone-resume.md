@@ -1,13 +1,10 @@
 <!-- Spec: milestone-run. Behaviour changes go through it. -->
 # A milestone run on its own branch, or resumed (M1)
 
-Read at M1 (`milestone-start.md`), before step 0's busy check, by a milestone run that finds its
-milestone branch checked out, and by a build session resumed (M2) whichever branch is checked
-out. The run's rules are in `milestone-run.md` and M0 to M4 in `milestone-start.md`, which
-the run has read. Read the branch's report file first: what follows acts on what it shows.
-This file is for a session that ended and was started again. A compacted session reads
-`milestone-compacted.md` in its place, and reads this file again only to go on with a resume it
-had already begun.
+Read the branch's report file first: what follows acts on what it shows. This file is for a
+session that ended and was started again. A compacted session reads `milestone-compacted.md`
+in its place, and reads this file again only to go on with a resume it had already begun.
+"Step N" means a step of `build-loop.md`.
 
 - **Every run of this milestone** (its end session, a re-run after a send-back, a build session
   resumed): this milestone's branch checked out doesn't make the checkout busy. The branch is the

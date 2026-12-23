@@ -1,9 +1,8 @@
 # Conversion
 
-The conversion rules and the procedure `/nfx:spec` follows to convert an old-format spec
-(`L-old-waits`). The `nfx:spec-converter` agent reads the rules. The other rules are in
-[template.md](template.md), [lifecycle.md](lifecycle.md), [folders.md](folders.md) and
-[later-work.md](later-work.md).
+The conversion rules and the procedure that converts an old-format spec (`L-old-waits`). A
+conversion applies placement rules, so read [folders.md](folders.md) and
+[later-work.md](later-work.md) first.
 
 ## Rules `L-convert`
 
@@ -35,14 +34,15 @@ The conversion rules and the procedure `/nfx:spec` follows to convert an old-for
 ## Procedure
 
 For a touched old-format spec (`L-convert`), before any other work on it, and on its own:
-1. **Scope it** in SKILL.md's step 2 proposal: the spec of the thing, whole; for an old spec that defines
+1. **Scope it** (`L-convert-what`): the spec of the thing, whole; for an old spec that defines
    several things, only the thing being worked on is split out; a whole feature folder may be
-   converted together (`L-convert-what`). Name the new specs, their places and IDs, and where
-   content about other things moves, and include the folder's index if it is old-format.
-   Agree it with the user.
-2. **Convert:** spawn an `nfx:spec-converter` with the old file paths, the agreed scope,
-   the current version, the repo root and the rules folder (this file's folder, as an absolute path). It writes the new specs and returns its
-   claim-equivalence report.
+   converted together; and the folder's index if it is old-format. Have the user agree which
+   specs and documents are converted, and nothing else. The new specs' places and IDs, and where
+   content about other things moves, are decided by the rules and shown in the same message.
+2. **Convert:** spawn an `nfx:spec-converter` with the old file paths, the scope step 1 settled
+   (what is converted, the new specs' places and IDs, and where content about other things moves),
+   the current version, the repo root and the rules folder (this file's folder, as an absolute
+   path). It writes the new specs and returns its claim-equivalence report.
 3. **Verify:** spawn a fresh `nfx:spec-converter` in verify mode with the old files (from
    git, as committed), the new files, the report and the rules folder. It returns the labels it disputes.
 4. **Review:** show the user only the *changed* and *dropped* claims and the disputed labels,

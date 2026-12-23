@@ -2,12 +2,10 @@
 # Runs side by side
 
 How a single-change run moves into a worktree of its own when another run holds the main
-checkout, and ends. `build-loop.md` step 0 (a busy checkout) and step 1 (making the worktree), and
-`../spec/fold.md` step 8, send you here, and so does a run that ends without a fold
-(`run-records.md`, `/nfx:spec`'s update mode), to *End a run without a fold*; a milestone run
-never comes. A change with a `Repo:` line never takes a worktree: its busy checkout stops as
-step 0 says. The run records are in `run-records.md` and the conflict check in `run-check.md`;
-`run-records.md`'s *record name* names the branch and worktree below.
+checkout, and ends. It is never for a milestone run. A change with a `Repo:` line never takes a
+worktree: its busy checkout stops as step 0 says. "Step N" means a step of `build-loop.md`
+(step 7 is `single.md`'s), `fold.md` is `../spec/fold.md`, and the **record name**, which names
+the branch and worktree below, is `run-records.md`'s.
 
 ## Is the checkout busy?
 
@@ -22,8 +20,9 @@ there (a milestone run is in progress, or waits on its report).
   commit or stash the changes first, or to confirm carrying on, as step 0 says.
 - **Otherwise** say the checkout is busy, name the live runs from the records, and offer this
   run a worktree of its own (AskUserQuestion: a worktree, or stop). On a worktree, step 1
-  picks the change in the main checkout, then the check
-  (`run-check.md`) runs, and only once it passes is the worktree made.
+  picks the change in the main checkout. The side-by-side check (`run-check.md`) is made once,
+  before the worktree is: by the pick itself for a run given a folder, and after step 1 has
+  picked the change for a run given a spec path. Only once it passes is the worktree made.
 
 ## Are worktrees allowed?
 

@@ -1,13 +1,14 @@
 # Spec: auto-loop. Behaviour changes go through it.
-"""What the auto driver and the run lock share: its error, the git commands it runs, the run
-branch and report names, the local time and the one-line printer. Python 3 standard library
-only."""
+"""What the auto scripts share: the driver's error, the git commands they run, the repo's common
+git dir, the run branch and report names, the last stop's file, the local time, how a percentage
+is shown and the one-line printer. Python 3 standard library only."""
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -92,9 +93,6 @@ class Git:
     def branches(self) -> list[str]:
         return list(self._read_refs().heads)
 
-    def has_branch(self, name: str) -> bool:
-        return self.ok("show-ref", "--verify", "--quiet", f"refs/heads/{name}")
-
     def head_trailers(self) -> list[tuple[str, str]]:
         """HEAD's `Spec:` and `Spec-Change:` lines, as (key, value) pairs in order, from its whole
         message: they sit above an attribution paragraph, which git's trailer parsing alone would
@@ -112,6 +110,16 @@ class Git:
         return result.returncode == 1
 
 
+def common_git_dir(cwd: Path) -> Path:
+    """The git dir every worktree of the repo `cwd` is in shares, as an absolute path; outside a
+    git repo it raises DriverError."""
+    try:
+        common = Git(cwd).out("rev-parse", "--git-common-dir")
+    except DriverError as error:
+        raise DriverError(f"{cwd} is not in a git repo ({error})") from error
+    return (cwd / common).resolve()
+
+
 # `L-trailers`: a commit's `Spec:` and `Spec-Change:` lines.
 SPEC_TRAILER = re.compile(r"^(Spec|Spec-Change):[ \t]*(.+)$", re.M)
 
@@ -125,9 +133,51 @@ def report_file(git_dir: Path, run_branch: str) -> Path:
     return git_dir / "nfx" / f"auto-{run_branch[len('auto/'):]}.md"
 
 
+@dataclass(frozen=True)
+class LastStop:
+    """How the last run that stopped ended: when, in local ISO time, and its stop reason."""
+
+    stopped: str
+    reason: str
+
+
+def last_stop_file(git_dir: Path) -> Path:
+    """The last stop: `<git dir>/nfx/auto-last-stop.json`."""
+    return git_dir / "nfx" / "auto-last-stop.json"
+
+
+def store_last_stop(git_dir: Path, stop: LastStop) -> None:
+    """Writes the last stop's file; a file that can't be written raises DriverError."""
+    path = last_stop_file(git_dir)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(asdict(stop)), encoding="utf-8")
+    except OSError as error:
+        raise DriverError(str(error)) from error
+
+
+def read_last_stop(git_dir: Path) -> LastStop | None:
+    """The last stop; None when there is no file, or it can't be read or is not valid."""
+    try:
+        data = json.loads(last_stop_file(git_dir).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    stopped, reason = data.get("stopped"), data.get("reason")
+    if not isinstance(stopped, str) or not isinstance(reason, str):
+        return None
+    return LastStop(stopped, reason)
+
+
 def local_time() -> str:
     """Now as local ISO time to the second, with its offset."""
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def format_percent(value: float) -> str:
+    """A percentage as the auto scripts show it, to two places at most: `41.5%`."""
+    return f"{round(value, 2):g}%"
 
 
 def say(text: str) -> None:

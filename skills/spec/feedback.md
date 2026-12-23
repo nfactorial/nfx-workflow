@@ -1,11 +1,7 @@
 <!-- Spec: process-rules. Behaviour changes go through it. -->
 # Feedback from implementation
 
-What comes back from a build and what happens to it (`L-feedback`). Read by the spec reviewer
-at its triage step, by a milestone run before M3 and by auto build (with `auto.md`), by
-`/nfx:spec` when it folds an implementation's report, and by `/nfx:second-opinion` before its
-triage. The other rules are in [template.md](template.md), [lifecycle.md](lifecycle.md),
-[folders.md](folders.md) and [later-work.md](later-work.md).
+What comes back from a build and what happens to it (`L-feedback`).
 
 ## Feedback from implementation `L-feedback`
 
@@ -50,9 +46,10 @@ triage. The other rules are in [template.md](template.md), [lifecycle.md](lifecy
   code) are follow-ups (`T-found`). Each is recorded as a *Not yet planned* line
   (`T-not-yet`) unless the user drops it, or planned now as a pending change or a new spec
   when the user asks. They are recorded in the session that found them: by the fold, or, when
-  the change goes back to `draft` instead, with that edit; an unattended run records them as
-  `L-unattended` says. The report gives each one's destination by its ID, so one left
-  unrecorded shows. A follow-up's line goes in the feature index of the spec it concerns
+  the change goes back to `draft` instead, with that edit, or by a second opinion's filing step
+  once its gaps are answered; an unattended run records them as `L-unattended` says. The report
+  gives each one's destination by its ID, so one left unrecorded shows. A follow-up's line goes
+  in the feature index of the spec it concerns
   (`T-not-yet`); one that concerns no spec goes under *Later* in the index of the feature whose
   change found it (in the one-file spec, for a feature that is one file), saying that it
   concerns no spec.

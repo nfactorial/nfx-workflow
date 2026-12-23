@@ -1,11 +1,9 @@
 <!-- Spec: milestone-answers. Behaviour changes go through it. -->
 # A milestone run: the user's answers (M11)
 
-Read by a session started with `/nfx:implement <feature> Milestone <name> answers`, which
-reads `milestone-run.md`'s rules, then the report file, and none of M0
-to M10. Read by a milestone run when, after M10, the user asks for the walk-through in the run's own
-session, and only then. M0 to M4 are in `milestone-start.md`, M5 in `milestone-build.md`, M6 to
-M9 in `milestone-end.md`, and M10 in `milestone-report.md`. "Step N" means a step of `build-loop.md`, which a later session reads at M11.
+A session started with `/nfx:implement <feature> Milestone <name> answers` reads
+`milestone-run.md`'s rules, then the report file, and none of M0 to M10. "Step N" means a step
+of `build-loop.md`, which a later session reads at M11.
 
 M11. **The user's answers**, by ID, in this session or a later one: read the report file first, and
     record each answer in it.
@@ -58,6 +56,11 @@ M11. **The user's answers**, by ID, in this session or a later one: read the rep
       items by ID: "keep" · "undo" (a done item) or "fix" (a left one). Record each call's answers in
       the report file before the next call. Act on the answers, as below, once the
       walk-through ends; choosing *complete it* is the user saying so.
+    - **A wrong question.** The walk-through stops as `L-wrong-question` says when the user finds a
+      question wrong. The item stays open, and the report file's work in hand records a discussion
+      with the item's ID, so a compaction carries it on. What settling it changes is acted on as
+      M11 acts on any answer: a change to what a spec says is a *Not yet planned* line under the
+      milestone, or, in an auto run's answers, goes to planning as that session sends work there.
     - **A veto** of a decided-for-you item (`2.d1 veto: <answer>`) is acted on as the user's answer to
       that item would be, and recorded in the report file. When it shows a habit beyond the one
       item (its words say so, or it matches an earlier veto or a preference's subject), write a

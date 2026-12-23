@@ -1,11 +1,10 @@
 <!-- Spec: auto-build. Behaviour changes go through it. -->
 # Auto build: the finish session
 
-Read by `/nfx:implement` when `finish auto` ends its arguments, in place of `pick.md` and
-`auto-build.md`. It follows `../spec/auto.md` (read it first, with `runs.md`, `feedback.md`
-and `terms.md`) and states its steps in order, "step *n*" a numbered step of `build-loop.md`,
-read when starting: they run as written there, but for the differences this file gives. It
-never reads the milestone run's files, `milestone-answers.md` among them: M11 never runs.
+It follows `../spec/auto.md` (read it first, with `runs.md`, `feedback.md` and `terms.md`) and
+states its steps in order, "step *n*" a numbered step of `build-loop.md`, read when starting: they
+run as written there, but for the differences this file gives. It never reads the milestone run's
+files, `milestone-answers.md` among them: M11 never runs.
 
 `/nfx:implement <feature> [deep] finish auto` finishes the change the build session committed
 (`auto-build.md`), as `/nfx:auto`'s driver runs it next, with no user present. It never asks: what a step would ask or wait on goes in the run's report. Every item ID is
@@ -52,11 +51,10 @@ In this order:
   records the cause in the report (`L-auto-waiting`), and skips nothing itself: later
   sessions' picks drop the waiting work. The **M** and **D** items of this list that say so make
   the work blocked by the change wait too. Under each item that makes work wait, the session
-  names the work it can see waiting on it: each item of status mode's output for its
-  feature (`python3 <rules folder>/scripts/spec_lint.py --status <feature> --json`, `L-python`)
-  blocked by the change, directly or through another, through the *Blocked by* links of its
-  change, or of its spec's header for a new spec (for a **D** item of the fold, the work it
-  names).
+  names the work it can see waiting on it (for a **D** item of the fold, the work it names): what
+  `python3 <rules folder>/scripts/spec_lint.py --status <feature> --waiting <change>`
+  (`L-python`) lists, `<change>` being `'<spec> › <name>'`, or `<spec>` for a new spec or folded
+  change. When it exits 2, record its message in place of the list and carry on.
 - **Tidy round, once.** Gather every item recommended as a fix and not referred: the **T**
   items and leftovers the reviewer recommended fixing, the **R** items you did, and the items
   the answerer decided as a fix. Give them in one batch to a fresh implementer with their specs, then a quick verification (lint, the type check, and the tests of the files the
@@ -69,10 +67,43 @@ In this order:
   answerer's, and treated as an open item it didn't decide.
 - **End verification, once.** Run the full verification (step 4, every verification step). If
   it fails, give the failure and the branch's diff from the build session's starting commit to
-  a fresh implementer, then verify again and a fix check (step 8), and commit what it fixes with
-  the `Spec:` trailer of the change's spec. A fix that needs more than the code to change (a new
-  requirement, an interface another thing relies on) is not made: it is an **M** item, as is a
-  failure left.
+  a fresh implementer as one end-fix batch (below). A failure left is an **M** item, and the
+  session goes on to the pre-check.
+- **End-fix batches** are the end verification's and a failed pre-check's; the tidy round keeps
+  its own checks. Snapshot the tree a batch starts from (`verify.md`'s *Snapshot*): each of its
+  fix checks, retries included, compares with it (after a restore, the restored tree). After the
+  implementer, run the full verification and a fix check (step 8). The batch is **good** when
+  the verification passes and the fix check's verdict is PASS with every item fixed. A failed
+  verification, an item not fixed, or a new bug the fix check finds in the changed lines goes
+  back to the implementer once in all, then both run again. For the pre-check's batch, the
+  verification counts as passed with the one failure the end verification's **M** item names,
+  when the run finished every check and shows no other.
+  - A good batch is committed whole, with the `Spec:` trailer of the change's spec, and recorded
+    as a fix since the change's commit. A hook that refuses the commit has its output sent to
+    the implementer once; the full verification and the fix check then run again, and the commit
+    is tried again only when the batch is still good.
+  - A batch that is not good after its return or after the hook's repair, whose commit the
+    hook still refuses, or whose fix the implementer leaves unmade because it needs more than
+    the code to change (a new requirement, an interface another thing relies on) is **kept as a
+    patch**: nothing of it is committed.
+- **Keeping a batch as a patch**, in this order, `save-patch` and `restore` both given the
+  session's exclude file:
+  1. `save-patch` writes `<git dir>/nfx/auto-<date>/end-fix-<session>.patch` for the end
+     verification's batch, `<git dir>/nfx/auto-<date>/precheck-fix-<session>.patch` for the
+     pre-check's. When it lists no files, restore nothing; the item says no patch was saved.
+  2. Write the **M** item, with the patch's path, to the session's section and to *Your turn*
+     (`L-auto-report`). It names the failure on the branch's own code; a failure only the
+     attempt caused is given beside the patch, as the patch's.
+  3. `restore`, then update the item with how it went.
+- **A failed `save-patch` or `restore`** of an end-fix batch ends the session early, the change
+  committed and not folded: no pre-check, second pre-check or fold follows. The **M** item gives
+  the failure, the patch's path when it was saved, the files left in the tree, and what the user
+  does first: after a failed `save-patch`, which leaves the whole attempt in the tree, fix the
+  cause and keep or clear those files; after a failed `restore`, clear the files left, since the
+  patch holds the whole attempt; then `/nfx:auto answer`. Record the change as waiting on it
+  (`auto-build.md`, *Committed, not folded*). Commit the *Not yet planned* lines the fold would
+  have carried on their own, by path, as when a fold fails; when that commit fails too, the **M**
+  item lists them. Then go to *Report*.
 - **The pre-check**, when the change's *Done when* has a *Human check* (a new spec's, in its
   *Build*). Spawn one `nfx:prechecker` with the repo root, at the branch's HEAD with the run's
   files all committed; the spec path; the change name (none for a new spec); and the session's
@@ -80,14 +111,11 @@ In this order:
   - `pass`: recorded.
   - `cannot run`: recorded, with its reasons. Nothing waits on it. A pre-checker ending with no
     reply in its definition's shape is recorded the same way, as giving no verdict.
-  - `fail`: the failed parts, each with what the pre-checker observed, go as one fix batch to a
-    fresh implementer briefed with the change, then a quick verification and a fix check
-    (step 8), with the tidy round's returns. The batch is committed with the `Spec:` trailer of
-    the change's spec and recorded as a fix since the change's commit. Then a second
-    pre-check, the same, in the `<session>-2/` folder. A part the second pre-check fails, a
-    failed part it doesn't try, or a batch that can't be made (the tree restored, and no second
-    pre-check) is an **M** item, and the work blocked by the change waits on it
-    (`L-auto-waiting`).
+  - `fail`: the failed parts, each with what the pre-checker observed, go to a fresh
+    implementer briefed with the change, as one end-fix batch. Once it is committed, a second
+    pre-check, the same, runs in the `<session>-2/` folder. A part the second pre-check fails, a
+    failed part it doesn't try, or a batch that was not committed (no second pre-check runs) is
+    an **M** item, and the work blocked by the change waits on it (`L-auto-waiting`).
 
   The change's **H** item records each pre-check's verdict, parts not tried with their
   reasons, and evidence folders. A change whose *Done when* has no *Human check* gets no
@@ -110,52 +138,4 @@ In this order:
   own when the fold fails. A fold or lint that fails restores the specs and leaves the change
   committed, not folded: record its **M** item and the change as waiting on it
   (`auto-build.md`, *Committed, not folded*), so no later session builds it again.
-- **Report.** Write the session's section (above the `---`), and rewrite *Your turn* (below
-  it) at the report's top, after its Base line, from every session's items (`L-auto-report`):
-  copy this skeleton and fill it in. It holds the parts' order, and the bullets after it what
-  fills each; a part with nothing in it is left out.
-
-  ```
-  *To read:*
-  - <change>: folded (<commit>) | committed, not folded (<commit>, <M item>)
-  - **Done for you**
-    - **<ID>** <what was done>
-  - **Left as is**
-    - **<ID>** <the item>
-  - Verification: <the end verification's verdict> · Reviews: <the end reviews' verdicts>
-  - Run: <what slowed the run>
-  ---
-  ## Your turn
-
-  **Waiting on your direction**
-  - **<ID>** <its question>: <the condition or misreading>; waiting: <work>
-  **Set aside and must-fix**
-  - **<ID>** <side branch or patch | what is left>; waiting: <work>
-  **Human checks**
-  - **<ID>** <change>: <verdict>; not tried: <parts>; evidence: <folders>
-  **Decided for you**
-  - Session <n>: **<ID>** [near: <n>] <the answer>: <the reason>
-  **Design gaps**
-  - **<ID>** <what the decision fixed>: extend <the design doc>
-  - `/nfx:interrogate <the design doc>`
-  ```
-
-  - *To read:* **Done for you**, each item the tidy round closed and the fold's consistency
-    edits; **Left as is**, the items recommended *leave* and not referred; the `Run:` line, from
-    the build's section and this session: fix rounds and their triggers, any round limit hit,
-    transient files ignored, anything else that slowed it. The change's *Older
-    guesses*, when not empty, go under its line as a single run's report shows them, with no item
-    ID; the answerer is never given them.
-  - **Waiting on your direction:** each open item the answerer didn't decide (parked, sent
-    back, given no verdict or never seen, reopened, or a **D** item of the fold), with the work
-    waiting on it.
-  - **Set aside and must-fix:** each **W** item and each open **M** item. **Human checks:** each **H** item.
-  - **Decided for you:** one line per item the answerer decided, grouped by session; in each,
-    the `near` items first, each tagged with it, then the rest by ID. An item
-    listed here is not also under *Done for you*.
-  - **Design gaps:** each decided item with `near: 2`, with what the decision fixed and the
-    design doc the feature's index header links (the one-file spec's); with none, the line says
-    so and names the design folder mirroring the feature's specs folder.
-
-  The chat gets a short summary: the change and outcome, its commits, the count in each part
-  of *Your turn*, and the report's path. There is no notification and no walk-through.
+- **Report.** Read `auto-finish-report.md` and follow it.

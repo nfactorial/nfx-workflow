@@ -1,9 +1,7 @@
 <!-- Spec: spec-rules. Behaviour changes go through it. -->
 # Spec skeletons
 
-The skeletons to copy when creating a spec, a code pointer comment or a feature's index; a pending
-change's are in [change-skeletons.md](change-skeletons.md). The rules each one follows are in
-[template.md](template.md), [folders.md](folders.md) and [later-work.md](later-work.md).
+The skeletons to copy for a spec, a code pointer comment and a feature's index.
 
 ## Spec skeleton
 

@@ -1,10 +1,8 @@
 <!-- Spec: spec-rules. Behaviour changes go through it. -->
 # Change skeletons
 
-The skeletons to copy when planning a change: the pending-change block, and the one-line pointer to
-the change in each other spec it edits. The rules each follows are in [template.md](template.md)
-and [lifecycle.md](lifecycle.md), and, for a **Milestone:** part, [later-work.md](later-work.md).
-Delete guidance in *italics* once filled in.
+The skeletons to copy for a pending change: the change's block, and the one-line pointer to it in
+each other spec it edits. Delete guidance in *italics* once filled in.
 
 ## Pending change
 

@@ -1,8 +1,7 @@
 <!-- Spec: milestone-answers. Behaviour changes go through it. -->
 # A milestone run: completing the milestone (M11's *Complete it*)
 
-Read when the user asks M11 (`milestone-answers.md`) to complete the milestone, in the answers
-session or in the run's own session, and only then. "Step N" means a step of `build-loop.md`.
+"Step N" means a step of `build-loop.md`.
 
 - **Complete it**, when the user says so. Completing is the user's confirmation of the milestone check.
   Before anything else:

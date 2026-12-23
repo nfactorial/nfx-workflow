@@ -1,7 +1,6 @@
 <!-- Spec: implement-skill. Behaviour changes go through it. -->
 
-The steps every run shares, read by its procedure: `single.md` at its start (its step 7 is the
-report), a milestone run at M1 (M11 when answering), auto build when starting.
+The steps every run shares.
 
 **The change** is the pending change being built, or a new thing's whole spec while it isn't
 built. This main session only orchestrates it through subagents, reading no source file or
@@ -39,9 +38,9 @@ procedure's to handle: a milestone or auto run handles it as its rules handle an
    is old-format (no `Template` line, or one below the current version: `T-version`), or
    the change edits another spec that is, stop, raising `/nfx:spec` to convert it first.
    Then, outside a milestone run and for a change with no `Repo:` line, follow
-   `run-check.md`. Once it passes, write this run's
-   record, or, when step 0 chose a worktree, follow `worktree.md`'s *Make the worktree*,
-   which writes the record there.
+   `run-check.md`, unless the pick from a folder has already made that check on it. Once it
+   passes, write this run's record, or, when step 0 chose a worktree, follow `worktree.md`'s
+   *Make the worktree*, which writes the record there.
 2. **Choose the levels.** Read them from the change's *Delegation* line, and raise which; one
    that names no implementer or no review takes `T-minimum`'s default (`lifecycle.md`):
    - **Implementer:** always the `nfx:implementer` agent. If `deep` was given or the line says

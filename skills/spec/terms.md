@@ -1,10 +1,8 @@
 <!-- Spec: spec-rules. Behaviour changes go through it. -->
 # Terms
 
-The terms the rules and skills use, and the one table of report item letters. Read when planning
-a change or a milestone, and by a report that uses letters beyond **C**, **A**, **T**, **F**, **D**
-and **M** (`report.md` defines those itself): a milestone run's, auto build's and auto mode's. Versioned with [template.md](template.md)
-(`L-version`); this file states no version of its own.
+The terms the rules and skills use, and the one table of report item letters. Versioned with
+[template.md](template.md) (`L-version`).
 
 **Terms** used with one meaning throughout the rules and skills, each with where it is
 defined: a rule's ID, when a rule defines it, and that rule alone says when it holds (what an
@@ -43,7 +41,7 @@ auto's: **2.D1**, **3.R1**).
 | **R** | an end review's finding | a milestone or auto run |
 | **W** | a change the run set aside, with its side branch or patch, or, for a milestone run, a change left waiting, with the item it waits on | a milestone or auto run |
 | **Q** | a planning question | auto mode |
-| **G** | a gap in the spec needing the user's decision | `/nfx:second-opinion` |
+| **G** | a gap in the spec, or a conflict with the design, needing the user's decision | `/nfx:second-opinion` |
 | **E** | an error: a spec claim the code contradicts | `/nfx:second-opinion` |
 | **N** | a new criterion, check or edge case | `/nfx:second-opinion` |
 | **X** | a point dismissed | `/nfx:second-opinion` |

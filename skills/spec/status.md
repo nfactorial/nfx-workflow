@@ -1,14 +1,11 @@
 <!-- Spec: status-report. Behaviour changes go through it. -->
 # Status report
 
-Read by `/nfx:spec` for `status [<folder>]`, and for `<folder>` when the folder holds no
-`README.md` and no `.md` file directly in it. A folder with a `README.md` or a spec file in it is
-planned as a feature folder instead (SKILL.md). The report answers "what does the user do next?": it
-lists the pending work by feature and recommends one step. It reads and reports only: it edits,
-lints and commits no document, runs nothing it recommends, skips SKILL.md's steps 1 to 4
-(no gathering, no table). It reads no rule file but `workflow.md`, which `SKILL.md` reads first on
-every path: not `template.md`, `lifecycle.md` or `milestones.md`, because status mode's groups hold
-everything it reports.
+The report answers "what does the user do next?": it lists the pending work by feature and
+recommends one step. It reads and reports only: it edits, lints and commits no document, runs
+nothing it recommends, skips SKILL.md's steps 1 to 4 (no gathering, no table). It reads no rule
+file but `workflow.md`, which `SKILL.md` reads first on every path: not `template.md`,
+`lifecycle.md` or `milestones.md`, because status mode's groups hold everything it reports.
 
 **The folder.** With no folder given, it is `documents/specs`, else `docs/specs`; when neither
 exists, ask for one.
@@ -43,8 +40,9 @@ status tag.
 ## 3. Recommend one step
 
 Recommend exactly one, the first of these that applies:
-1. A ready item that `/nfx:implement <folder>` would pick (`pick.md` in `/nfx:implement`'s folder): the first
-   item of `ready`, in the order listed, whose `delegation` does not say "main session only".
+1. The ready item `/nfx:implement <folder>` picks when no other run is live (`pick.md` in
+   `/nfx:implement`'s folder): the first item of `ready`, in the order listed, whose
+   `delegation` does not say "main session only".
    `/nfx:implement <spec>` for an unbuilt spec, `/nfx:implement <spec> <change>` for a change.
 2. The first `ready` item whose `delegation` says "main session only": name it as main-session
    work, with no command.

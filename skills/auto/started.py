@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import runlock  # noqa: E402  (beside this file: the lock reading must agree with the driver's)
-from common import DriverError, Git  # noqa: E402  (beside this file)
+from common import DriverError, common_git_dir  # noqa: E402  (beside this file)
 
 WAIT_SECONDS = 30
 POLL_SECONDS = 1
@@ -33,11 +33,7 @@ def live_driver(lock: Path, strict: bool = False) -> int | None:
 
 
 def lock_path(cwd: Path) -> Path:
-    try:
-        common = Git(cwd).out("rev-parse", "--git-common-dir")
-    except DriverError as error:
-        raise DriverError(f"{cwd} is not in a git repo ({error})") from error
-    return runlock.lock_file((cwd / common).resolve())
+    return runlock.lock_file(common_git_dir(cwd))
 
 
 def wait_for_lock(lock: Path) -> bool:

@@ -1,17 +1,15 @@
 <!-- Spec: spec-rules. Behaviour changes go through it. -->
 # Spec folders
 
-The body rules for where specs live. Read this file, with `template.md`, when the work creates,
-places or moves a spec or edits an index's specs list; audits and conversions read it too. Its
-rules are versioned with [template.md](template.md) (`L-version`), and this file states no version
-of its own. *Not yet planned* and milestones are in [later-work.md](later-work.md). A rule is cited
-by the ID in backticks after its lead.
+The body rules for where specs live, versioned with [template.md](template.md) (`L-version`). A
+rule is cited by the ID in backticks after its lead.
 
 - **Spec folders mirror the application.** `T-folders` Specs are grouped in folders named for
   what they do in the application (`user_interface/views/project_browser/`,
   `data/changeable_properties/`), nested as the application's own areas are, never one flat
   folder. A new spec goes in the folder of the area its thing belongs to; when no folder fits
-  or it is unclear which does, ask the user.
+  or it is unclear which does, it goes in the nearest area's folder, or in a new folder named for
+  what the thing does, and the report says so.
 - **A feature folder holds a thing and its parts.** `T-feature` When a feature has more than
   one thing, its specs live in a folder named after the thing it is about, the head, with a
   `README.md` index (skeleton in `spec-skeletons.md`). The folder's root holds only the index and

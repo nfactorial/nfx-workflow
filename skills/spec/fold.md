@@ -2,15 +2,15 @@
 # Folding a built change
 
 The fold's rules, and how a built change is folded into its spec's body by them (`L-fold`).
-An unattended run's fold agent follows it at the run's end, for every change of the run at
-once, with the differences the block before step 0 gives. The other rules it cites are in
+In an unattended run, every change of the run is folded at once, at the run's end, with the
+differences the block before step 0 gives. The rules cited here are in
 [template.md](template.md), [lifecycle.md](lifecycle.md), [feedback.md](feedback.md),
-[later-work.md](later-work.md) (it records follow-ups, `T-not-yet`), [guesses.md](guesses.md) (the
-`Assumed:` trailers, `L-assumed`) and [runs.md](runs.md), beside this file: read the first five
-in full if they aren't in your context, and, when the feature's index has milestones,
-[milestones.md](milestones.md) and `runs.md` too.
+[later-work.md](later-work.md), [guesses.md](guesses.md) and [runs.md](runs.md), beside this
+file: read the first five in full if they aren't in your context, and, when the feature's index
+has milestones, [milestones.md](milestones.md) and `runs.md` too.
 
-`/nfx:spec` reads this file at its step 3 in three cases:
+It covers three cases:
+
 - **After an implementation:** fold in the assumptions (`L-accepted`), settle any deviation or
   open question still undecided, and record values tuned during the human check in its
   *Tunables*. A rejected assumption sends the change back to `draft`. If it goes back to
@@ -109,8 +109,8 @@ Values are tuned during the human check (`L-tweak`) or in a main-session change 
    one that concerns no spec included, is as `L-findings` says; ask the user only about a new
    thing that no index would list yet. In an index with milestones, a line goes under the
    milestone that needs it, or under *Later* (`L-milestone-found`). One the user has planned now
-   is shaped and agreed as in `/nfx:spec`'s step 2. A line changes nothing else in the document
-   it goes in (`L-edit-touched`).
+   is shaped as in `/nfx:spec`'s step 2, with no agreement of its own. A line changes nothing else
+   in the document it goes in (`L-edit-touched`).
 7. **Lint** every spec and index the fold edited, as `L-lint` says.
 8. **Commit and push** the fold together with the code, with its trailers (`L-trailers`,
    `L-assumed`), once every follow-up is recorded or dropped, as `L-commit-ask` says. When it says

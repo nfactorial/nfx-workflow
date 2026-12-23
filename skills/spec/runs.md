@@ -2,10 +2,7 @@
 # Runs
 
 When a milestone is done, where work found during one goes, the milestone run's own rules and
-the rules an unattended run sets aside. A milestone run reads this file before M3, auto mode
-with `auto.md`, and `/nfx:spec` for a `Milestone <name>` target. The other rules are in
-[template.md](template.md), [lifecycle.md](lifecycle.md), [feedback.md](feedback.md) and
-[milestones.md](milestones.md).
+the rules an unattended run sets aside.
 
 ## Milestone runs
 
