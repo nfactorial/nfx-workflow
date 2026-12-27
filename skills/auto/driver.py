@@ -59,6 +59,7 @@ SKIPPED_LINE = re.compile(r"^spec_lint --status: skipped (.+?): (.*); lint it$")
 BASE_LINE = re.compile(r"^- \*\*Base:\*\* (\S+) @ ([0-9a-fA-F]{7,64})$")
 INTEGER = re.compile(r"^-?[0-9]+$")
 REASON_LIMIT = 160  # characters of a no-progress session's reason line
+AGENT_WAIT_MS = 2 * 60 * 60 * 1000  # how long a session waits on background agents before stopping them
 MESSAGE_VARIABLE = "NFX_AUTO_MESSAGE"  # the notification's text, read by its command
 BUILD = "/nfx:implement"
 PLAN = "/nfx:spec"
@@ -559,14 +560,14 @@ def run_session(claude: list[str], unit: Unit, checkout: Checkout, log_path: Pat
                 started: Callable[[int], None], seconds: float) -> SessionEnd:
     """One fresh `claude -p` process from the repo root, stdin closed, its stream read as it
     comes and appended to the session log `log_path`, created before the process starts.
-    It waits for its background agents without limit (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`).
+    It waits up to `AGENT_WAIT_MS` at a time for its background agents.
     `started` is called with the process's ID once it has started; when it or the log raises,
     the process is killed. A process still running `seconds` after it started is killed with
     its whole process tree, and the end says so."""
     command = [*claude, "-p", unit.command, "--permission-mode", "auto", "--output-format",
                "stream-json", "--verbose", "--settings", str(checkout.settings)]
     environment = dict(os.environ, CLAUDE_CODE_RETRY_WATCHDOG="1",
-                       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0")
+                       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=str(AGENT_WAIT_MS))
     try:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         log = log_path.open("a", encoding="utf-8", newline="\n")

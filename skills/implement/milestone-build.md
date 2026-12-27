@@ -86,12 +86,12 @@ M5. **Each change, in order.** A build session resumed (M2) first follows *Settl
       with the feature and milestone as this run was given them (and `deep` if the run's entry
       gives it), started from the repo root, its input empty and its output written to
       `<git dir>/nfx/milestone-<feature>-<slug>.end.log` (`<command>` and `<log>` below):
-      - Bash tool: `MSYS_NO_PATHCONV=1 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 <command> < /dev/null > "<log>" 2>&1`
+      - Bash tool: `MSYS_NO_PATHCONV=1 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=7200000 <command> < /dev/null > "<log>" 2>&1`
         (both variables are set for this command alone, never exported: Git Bash otherwise rewrites the
         leading `/nfx:` argument).
-      - PowerShell tool: `$env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = '0'; $null | <command> *> "<log>"`.
-      - `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` lets the end session wait for its agents as long
-        as they take: by default a `claude -p` session stops them after 10 minutes of waiting.
+      - PowerShell tool: `$env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = '7200000'; $null | <command> *> "<log>"`.
+      - `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=7200000` lets the end session wait up to two hours
+        at a time for its agents: by default a `claude -p` session stops them after 10 minutes.
     - From starting that command until it exits, write nothing to the report file, the work in hand
       included: the end session is writing it.
     - End this turn with a message that names the log, says this session wakes when the end
