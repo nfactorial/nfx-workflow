@@ -8,6 +8,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 from urllib.parse import unquote
 
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -91,6 +92,14 @@ class Milestone:
         return milestone_slug(self.name)
 
 
+@dataclass
+class Unusable:
+    """Why a document is not usable, and the line to report that at."""
+    kind: Literal["unreadable", "old-format", "above current"]
+    line: int
+    reason: str
+
+
 def parse_parts(body: list[tuple[int, str]]) -> dict[str, Part]:
     parts: dict[str, Part] = {}
     current: Part | None = None
@@ -113,31 +122,24 @@ def change_key(name: str) -> str:
 
 
 class Doc:
-    def __init__(self, path: Path, current_version: int):
+    def __init__(self, path: Path, current_version: int, text: str | None = None):
+        """The document at path: read from it, unless `text` is given to parse as if read from it."""
         self.path = path
         self.is_index = path.name == "README.md"
         self.error: str | None = None
-        try:
-            raw = path.read_bytes()
-            self.size: int = len(raw)
-            self.lines = split_lines(raw.decode("utf-8"))
-        except (OSError, UnicodeDecodeError) as exc:
-            self.size = 0
-            self.lines = []
-            self.error = str(exc)
+        if text is None:
+            try:
+                text = path.read_bytes().decode("utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                self.error = str(exc)
+        self.size: int = 0 if text is None else len(text.encode("utf-8"))
+        self.lines: list[str] = [] if text is None else split_lines(text)
         self._parse(current_version)
 
     @classmethod
     def from_text(cls, path: Path, text: str, current_version: int) -> Doc:
         """A document parsed from text, not read from path (for a committed version of a file)."""
-        doc = cls.__new__(cls)
-        doc.path = path
-        doc.is_index = path.name == "README.md"
-        doc.error = None
-        doc.size = len(text.encode("utf-8"))
-        doc.lines = split_lines(text)
-        doc._parse(current_version)
-        return doc
+        return cls(path, current_version, text)
 
     def _parse(self, current_version: int) -> None:
         self.in_code = self._code_lines()
@@ -151,7 +153,8 @@ class Doc:
             if match:
                 self.version = int(match.group(1))
         self.old_format = self.version is None or self.version < current_version
-        self.usable = self.version == current_version  # the current version: neither old-format, above it, nor unreadable
+        self._unusable = self._why_unusable(current_version)
+        self.usable = self._unusable is None
         self.id = self.header["id"][0].strip().strip("`") if "id" in self.header else None
         self.status = self.header["status"][0].strip().strip("*").lower() if "status" in self.header else None
         self.title = self._title()
@@ -166,6 +169,24 @@ class Doc:
         self.milestones: list[Milestone] = []  # the valid headings, in order
         self.bad_milestones: list[tuple[int, str]] = []  # (line, heading text) of the others
         self._parse_milestones()
+
+    def unusable(self) -> Unusable | None:
+        """None for a usable document: one that is readable and in the current version."""
+        return self._unusable
+
+    def _why_unusable(self, current_version: int) -> Unusable | None:
+        template = self.header.get("template")
+        line = template[1] if template else 1
+        if self.error is not None:  # no version was read, so this is settled first
+            return Unusable("unreadable", line, f"cannot read as UTF-8: {self.error}")
+        if self.old_format:
+            reason = (f"Template {template[0].strip()} is below v{current_version}" if template
+                      else "no Template line")
+            return Unusable("old-format", line, reason)
+        if self.version > current_version:
+            return Unusable("above current", line,
+                            f"Template v{self.version} is above the current v{current_version}")
+        return None
 
     def _code_lines(self) -> list[bool]:
         flags, inside = [], False

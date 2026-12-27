@@ -146,13 +146,13 @@ class ChangeHistory:
 
     def never_held(self, doc: Doc, name: str) -> bool:
         """The spec neither holds the change nor, where git can say, ever held it."""
-        if doc.old_format or self.holds(doc, name):
+        if not doc.usable or self.holds(doc, name):
             return False
         return self._ever_held(doc, name) is False
 
     def built(self, doc: Doc, name: str) -> bool:
         """Folded: the spec no longer holds the change and (where git can say) once did."""
-        return not (doc.old_format or self.holds(doc, name) or self.never_held(doc, name))
+        return doc.usable and not (self.holds(doc, name) or self.never_held(doc, name))
 
 
 def split_entries(text: str) -> list[str]:

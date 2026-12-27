@@ -86,7 +86,17 @@ def check_milestone_part(ctx: Context, doc: Doc, part: Part) -> None:
 
 def check_items(ctx: Context, doc: Doc, change: Change, part: Part, blocker_keys: set[str],
                 blocked: Part | None) -> None:
-    f = ctx.findings
+    edited: dict[str, Doc] = {}  # the other specs the items name
+    for number, text in gather_items(part):
+        target = check_item(ctx, doc, number, text)
+        if target is not None and norm_key(target.path) != norm_key(doc.path):
+            edited[norm_key(target.path)] = target
+    check_edited(ctx, doc, change, edited, blocker_keys, blocked)
+
+
+def gather_items(part: Part) -> list[tuple[int, str]]:
+    """The items of a **Changes:** part, each as (its first line, its lines joined). A part with
+    no list is one item: what it says."""
     items: list[tuple[int, str]] = []
     for offset, text in enumerate(part.text):
         if offset == 0 and not text.strip():
@@ -97,42 +107,58 @@ def check_items(ctx: Context, doc: Doc, change: Change, part: Part, blocker_keys
             items[-1] = (items[-1][0], items[-1][1] + " " + text.strip())
     if not items and part.content:
         items.append((part.line, "- " + part.content))
-    edited: dict[str, Doc] = {}
-    for number, text in items:
-        match = ITEM_RE.match(text)
-        if not match:
-            f.error("T-marks", doc.path, number, "Changes item is not marked Add, Replace or Remove")
-            continue
-        kind, section = match.group(1), match.group(2)
-        if not section or not section.strip():
-            f.error("T-marks", doc.path, number, f"{kind} item names no section")
-            continue
-        target = doc
-        if "›" in section:
-            named = ctx.specs.spec_by_name(section.split("›", 1)[0], doc)
-            if named is not None:
-                target = named
-        if norm_key(target.path) != norm_key(doc.path):
-            edited[norm_key(target.path)] = target
-        if kind == "Add" or not target.usable:
-            continue
-        quote = QUOTE_RE.search(text[match.end():])
-        if not quote:
-            f.warn("T-marks", doc.path, number, f"{kind} item: could not find its quoted text")
-            continue
-        old = quote.group(1) if quote.group(1) is not None else quote.group(2)
-        old = squash(re.sub(r"\\(.)", r"\1", old))
-        fragments = [p.strip() for p in re.split(r"…|\.\.\.", old) if p.strip()]
-        body = target.body_text()
-        whole = squash(" ".join(target.lines))
-        if all(fr in body for fr in fragments):
-            continue
-        where = "its own spec" if target is doc else f.show(target.path)
-        if all(fr in whole for fr in fragments):
-            f.warn("T-marks", doc.path, number, f"{kind} quote is not in the body of {where} "
-                                                "(only in a pending change)")
-        else:
-            f.error("T-marks", doc.path, number, f"{kind} quote does not appear verbatim in {where}")
+    return items
+
+
+def check_item(ctx: Context, doc: Doc, number: int, text: str) -> Doc | None:
+    """One item's mark, section and quote. Returns the spec it edits, or None when it has no mark
+    or names no section."""
+    match = ITEM_RE.match(text)
+    if not match:
+        ctx.findings.error("T-marks", doc.path, number,
+                           "Changes item is not marked Add, Replace or Remove")
+        return None
+    kind, section = match.group(1), match.group(2)
+    if not section or not section.strip():
+        ctx.findings.error("T-marks", doc.path, number, f"{kind} item names no section")
+        return None
+    target = doc
+    if "›" in section:
+        named = ctx.specs.spec_by_name(section.split("›", 1)[0], doc)
+        if named is not None:
+            target = named
+    if kind != "Add" and target.usable:
+        check_quote(ctx, doc, number, kind, text[match.end():], target)
+    return target
+
+
+def check_quote(ctx: Context, doc: Doc, number: int, kind: str, said: str, target: Doc) -> None:
+    """The text a Replace or Remove item quotes is in the body of the spec it edits."""
+    f = ctx.findings
+    quote = QUOTE_RE.search(said)
+    if not quote:
+        f.warn("T-marks", doc.path, number, f"{kind} item: could not find its quoted text")
+        return
+    old = quote.group(1) if quote.group(1) is not None else quote.group(2)
+    old = squash(re.sub(r"\\(.)", r"\1", old))
+    fragments = [p.strip() for p in re.split(r"…|\.\.\.", old) if p.strip()]
+    body = target.body_text()
+    if all(fr in body for fr in fragments):
+        return
+    where = "its own spec" if target is doc else f.show(target.path)
+    whole = squash(" ".join(target.lines))
+    if all(fr in whole for fr in fragments):
+        f.warn("T-marks", doc.path, number, f"{kind} quote is not in the body of {where} "
+                                            "(only in a pending change)")
+    else:
+        f.error("T-marks", doc.path, number, f"{kind} quote does not appear verbatim in {where}")
+
+
+def check_edited(ctx: Context, doc: Doc, change: Change, edited: dict[str, Doc],
+                 blocker_keys: set[str], blocked: Part | None) -> None:
+    """Each other spec the change edits holds a pointer entry for it and is in its
+    **Blocked by:**."""
+    f = ctx.findings
     for key, target in edited.items():
         back = [e for e in target.entries
                 if change_key(e.name) == change_key(change.name)

@@ -432,7 +432,7 @@ work it is needed for:
 
 ## Updating and feedback
 
-This is version 1.7.0. To update, run this in a terminal, then restart Claude Code:
+This is version 1.7.1. To update, run this in a terminal, then restart Claude Code:
 
 ```
 claude plugin update nfx@nfx-workflow

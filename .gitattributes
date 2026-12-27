@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.ps1 text eol=lf
+
+# Test fixtures are stored and checked out byte for byte (one holds a git repo)
+tests/fixtures/** -text

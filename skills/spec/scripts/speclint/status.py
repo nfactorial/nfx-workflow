@@ -10,14 +10,26 @@ import sys
 from collections import deque
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Literal
 
 from .blockers import ChangeHistory, read_blocker, split_entries
-from .discovery import Specs, has_index, indexed_subfolder, is_link, norm_key
+from .discovery import Specs, has_index, indexed_subfolder, is_link, norm_key, skipped_name
 from .document import (LINK_RE, Change, Doc, Milestone, Part, change_key, milestone_key,
                        squash)
 
 
 Node = tuple[str, str | None]  # a spec's `norm_key` and, for one of its changes, its `change_key`
+Form = Literal["text", "json", "refusals", "waiting"]  # what a command line asks to have printed
+
+
+@dataclass
+class Request:
+    """A status command line as read: the form to run, the paths, the milestone name given (if
+    any) and the `--waiting` arguments as written (empty for the other forms)."""
+    form: Form
+    paths: list[Path]
+    milestone: str | None
+    given: list[str]
 
 
 @dataclass
@@ -212,8 +224,7 @@ class Status:
             if path.is_file() and path.suffix.lower() == ".md":
                 self._add(path)
         for path in entries:
-            if (path.is_dir() and not path.name.startswith(".") and path.name != "node_modules"
-                    and not is_link(path)):
+            if path.is_dir() and not skipped_name(path.name) and not is_link(path):
                 self._walk_folder(path)
 
     # -- items -------------------------------------------------------------------------------
@@ -537,76 +548,116 @@ def parse_given(arg: str) -> tuple[Path, str | None]:
     return Path(path.strip().replace("\\", "/")), (change.strip() or None) if sep else None
 
 
+def _take_milestone(args: list[str]) -> str | None:
+    """Removes `--milestone` and its value from `args` and returns the value, empty when it has
+    none; None when there is no `--milestone`."""
+    if "--milestone" not in args:
+        return None
+    at = args.index("--milestone")
+    value = args[at + 1] if at + 1 < len(args) else ""
+    del args[at:at + 2]
+    return value
+
+
+def _take_waiting(args: list[str]) -> list[str] | None:
+    """Removes `--waiting` and what it is given, every argument up to the next option, from
+    `args` and returns what it is given; None when there is no `--waiting`."""
+    if "--waiting" not in args:
+        return None
+    at = args.index("--waiting")
+    end = next((i for i in range(at + 1, len(args)) if args[i].startswith("--")), len(args))
+    given = args[at + 1:end]
+    del args[at:end]
+    return given
+
+
+def _form(args: list[str], waiting: bool) -> Form:
+    """The form asked for: `--waiting` and `--refusals` print their own JSON, so win over
+    `--json`."""
+    if waiting:
+        return "waiting"
+    if "--refusals" in args:
+        return "refusals"
+    return "json" if "--json" in args else "text"
+
+
+def parse_request(argv: list[str]) -> Request | str:
+    """The command line as a `Request`, or the message naming what is wrong with it. Reads no
+    file and prints nothing."""
+    args = list(argv)
+    if args.count("--milestone") > 1 or any(a.startswith("--milestone=") for a in args):
+        return "give --milestone once, as '--milestone <name>'"
+    milestone = _take_milestone(args)
+    if milestone is not None and not milestone_key(milestone):
+        return f"--milestone needs a milestone name, not '{milestone}'"
+    given = _take_waiting(args)
+    if given == []:
+        return "--waiting needs at least one spec or change"
+    if given is not None and milestone is not None:
+        return "--waiting does not go with --milestone"
+    if "--refusals" in args and milestone is None:
+        return "--refusals goes with --milestone, and not with --waiting"
+    paths = [Path(a.replace("\\", "/")) for a in args
+             if a not in ("--status", "--json", "--refusals")]
+    if not paths:
+        return "give at least one spec file or folder"
+    return Request(_form(args, given is not None), paths, milestone, given or [])
+
+
+def _disk_problem(request: Request) -> str | None:
+    """What is wrong with the request that only the disk can tell, short of its milestone."""
+    for path in request.paths:
+        if not path.exists():
+            return f"no such file or folder: {path.as_posix()}"
+    if request.milestone is not None and len(request.paths) != 1:
+        return "--milestone takes exactly one feature folder or spec file"
+    for arg in request.given:
+        path, _ = parse_given(arg)
+        if not path.is_file():
+            return f"no such spec: {path.as_posix()}"
+    return None
+
+
+def _given_node(arg: str) -> Node:
+    path, change = parse_given(arg)
+    return norm_key(path.resolve()), None if change is None else change_key(change)
+
+
+def _format_report(report: Report, form: Form) -> str:
+    """The report in the form asked for, `waiting` aside, which has no report."""
+    if form == "refusals":
+        return json.dumps({"refusals": [asdict(r) for r in refusals(report)]},
+                          ensure_ascii=False, indent=2)
+    return format_json(report) if form == "json" else format_text(report)
+
+
+def _refuse(problem: str) -> int:
+    print(f"spec_lint --status: {problem}", file=sys.stderr)
+    return 2
+
+
 def main(argv: list[str]) -> int:
     """Status mode for the command-line arguments `argv` (those after `spec_lint.py`, `--status`
     among them). Prints the report to stdout, each message and `skipped` line to stderr, and
     returns the exit code."""
-    args = list(argv)
-    milestone = None
-    if args.count("--milestone") > 1 or any(a.startswith("--milestone=") for a in args):
-        print("spec_lint --status: give --milestone once, as '--milestone <name>'", file=sys.stderr)
-        return 2
-    if "--milestone" in args:
-        at = args.index("--milestone")
-        value = args[at + 1] if at + 1 < len(args) else ""
-        del args[at:at + 2]
-        if not milestone_key(value):
-            print(f"spec_lint --status: --milestone needs a milestone name, not '{value}'",
-                  file=sys.stderr)
-            return 2
-        milestone = value
-    given: list[str] | None = None
-    if "--waiting" in args:  # takes every argument up to the next option
-        at = args.index("--waiting")
-        end = next((i for i in range(at + 1, len(args)) if args[i].startswith("--")), len(args))
-        given = args[at + 1:end]
-        del args[at:end]
-        if not given:
-            print("spec_lint --status: --waiting needs at least one spec or change", file=sys.stderr)
-            return 2
-    if given is not None and milestone is not None:
-        print("spec_lint --status: --waiting does not go with --milestone", file=sys.stderr)
-        return 2
-    if "--refusals" in args and milestone is None:
-        print("spec_lint --status: --refusals goes with --milestone, and not with --waiting",
-              file=sys.stderr)
-        return 2
-    paths = [Path(a.replace("\\", "/")) for a in args
-             if a not in ("--status", "--json", "--refusals")]
-    if not paths:
-        print("spec_lint --status: give at least one spec file or folder", file=sys.stderr)
-        return 2
-    for path in paths:
-        if not path.exists():
-            print(f"spec_lint --status: no such file or folder: {path.as_posix()}", file=sys.stderr)
-            return 2
-    if milestone is not None and len(paths) != 1:
-        print("spec_lint --status: --milestone takes exactly one feature folder or spec file",
-              file=sys.stderr)
-        return 2
-    status = Status(Specs(paths, Path.cwd().resolve()))
+    request = parse_request(argv)
+    if isinstance(request, str):
+        return _refuse(request)
+    problem = _disk_problem(request)
+    if problem:
+        return _refuse(problem)
+    status = Status(Specs(request.paths, Path.cwd().resolve()))
     skipped: list[Skipped] = []
-    if given is not None:
-        nodes: list[Node] = []
-        for arg in given:
-            path, change = parse_given(arg)
-            if not path.is_file():
-                print(f"spec_lint --status: no such spec: {path.as_posix()}", file=sys.stderr)
-                return 2
-            nodes.append((norm_key(path.resolve()), None if change is None else change_key(change)))
-        text = json.dumps({"waiting": [asdict(w) for w in status.waiting(paths, nodes, skipped)]},
-                          ensure_ascii=False, indent=2)
+    if request.form == "waiting":
+        nodes = [_given_node(arg) for arg in request.given]
+        found = status.waiting(request.paths, nodes, skipped)
+        text = json.dumps({"waiting": [asdict(w) for w in found]}, ensure_ascii=False, indent=2)
     else:
-        report = status.report(paths, milestone)
+        report = status.report(request.paths, request.milestone)
         if isinstance(report, str):
-            print(f"spec_lint --status: {report}", file=sys.stderr)
-            return 2
+            return _refuse(report)
         skipped = report.skipped
-        if "--refusals" in args:
-            text = json.dumps({"refusals": [asdict(r) for r in refusals(report)]},
-                              ensure_ascii=False, indent=2)
-        else:
-            text = format_json(report) if "--json" in args else format_text(report)
+        text = _format_report(report, request.form)
     for item in skipped:
         print(f"spec_lint --status: skipped {item.file}: {item.reason}; lint it", file=sys.stderr)
     print(text)

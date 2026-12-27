@@ -35,6 +35,11 @@ def is_link(path: Path) -> bool:
     return path.is_symlink() or bool(getattr(path, "is_junction", lambda: False)())
 
 
+def skipped_name(name: str) -> bool:
+    """Whether a walk passes over a file or folder of that name."""
+    return name.startswith(".") or name == "node_modules"
+
+
 def has_index(folder: Path) -> bool:
     """Whether the folder holds a file named exactly README.md (the same on every OS)."""
     return any(p.name == "README.md" and p.is_file() for p in folder.iterdir())
@@ -108,7 +113,7 @@ class Specs:
             for path in root.rglob("*.md"):
                 # Only the parts below the walked folder are tested, so where the repo sits is free.
                 below = path.relative_to(root).parts
-                if not any(part.startswith(".") or part == "node_modules" for part in below):
+                if not any(map(skipped_name, below)):
                     known[norm_key(path)] = path.resolve()
         for path in self.targets:
             known[norm_key(path)] = path
@@ -158,12 +163,9 @@ class Specs:
 
     def skip_reason(self, doc: Doc) -> str | None:
         """Why the document cannot be read for its items, if it cannot: a Template version above the
-        current one, or text that is not UTF-8."""
-        if doc.error:
-            return f"cannot read as UTF-8: {doc.error}"
-        if doc.version is not None and doc.version > self.current:
-            return f"Template v{doc.version} is above the current v{self.current}"
-        return None
+        current one, or text that is not UTF-8. An old-format document can be."""
+        why = doc.unusable()
+        return why.reason if why and why.kind != "old-format" else None
 
     def has_current_format_document(self) -> bool:
         """Whether any known document, an index too, is in the current format. Parses documents

@@ -1,3 +1,4 @@
+# Spec: health-report. Behaviour changes go through it.
 """Measures code health for a folder in a git repo and prints a markdown report.
 
 The file list comes from git (tracked plus untracked-but-not-ignored), so every
@@ -62,6 +63,20 @@ class FileResult:
         if self.lines > limits.file_lines:
             score += self.lines / limits.file_lines - 1
         return score
+
+
+@dataclass
+class Report:
+    """What was measured: everything the printed report says."""
+    root: Path
+    target: Path
+    limits: Limits
+    excludes: list
+    excluded: int
+    top: int
+    production: list
+    tests: list
+    unreadable: list
 
 
 def fail(message: str) -> None:
@@ -150,7 +165,7 @@ def print_function_table(results: list) -> None:
     print()
 
 
-def main() -> None:
+def read_arguments(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", nargs="?", default=".")
     parser.add_argument("--file-lines", type=int, default=800, help="physical lines per file (default 800)")
@@ -159,9 +174,11 @@ def main() -> None:
     parser.add_argument("--params", type=int, default=6, help="parameters per function (default 6)")
     parser.add_argument("--exclude", action="append", default=[], help="extra glob on repo-relative paths; repeatable")
     parser.add_argument("--top", type=int, default=5, help="production files to list as review candidates (default 5)")
-    args = parser.parse_args()
+    return parser.parse_args(argv)
 
-    sys.stdout.reconfigure(encoding="utf-8")
+
+def load_lizard():
+    """Returns (lizard, its languages function), or stops with the install command."""
     try:
         import lizard
         from lizard_languages import languages
@@ -171,14 +188,21 @@ def main() -> None:
         extra = " --user --break-system-packages" if marker.exists() else ""
         fail("lizard is not installed for this Python. Install it with: "
              f'"{sys.executable}" -m pip install{extra} lizard')
+    return lizard, languages
+
+
+def measure(args: argparse.Namespace) -> Report:
+    """Measures the folder `args` names; prints nothing to stdout."""
+    lizard, languages = load_lizard()
 
     target = Path(args.path).resolve()
     if not target.is_dir():
         fail(f"{target} is not a directory")
 
     limits = Limits(args.file_lines, args.fn_nloc, args.ccn, args.params)
+    excludes = DEFAULT_EXCLUDES + args.exclude
     extensions = {ext for language in languages() for ext in getattr(language, "ext", [])}
-    root, files, excluded = list_source_files(target, extensions, DEFAULT_EXCLUDES + args.exclude)
+    root, files, excluded = list_source_files(target, extensions, excludes)
 
     results, unreadable = [], []
     for rel in files:
@@ -189,30 +213,34 @@ def main() -> None:
 
     production = [r for r in results if not r.is_test]
     tests = [r for r in results if r.is_test]
+    return Report(root, target, limits, excludes, excluded, args.top, production, tests, unreadable)
 
+
+def print_header(report: Report) -> None:
+    root, target, limits = report.root, report.target, report.limits
     print(f"# Code health numbers: `{target.relative_to(root).as_posix() if target != root else '.'}`\n")
     print(f"Repo: `{root.as_posix()}`. Files come from git, so ignored and generated files are skipped. "
-          f"{excluded} file(s) matched excludes: {', '.join(f'`{p}`' for p in DEFAULT_EXCLUDES + args.exclude)}.\n")
+          f"{report.excluded} file(s) matched excludes: {', '.join(f'`{p}`' for p in report.excludes)}.\n")
     print(f"Limits: file > {limits.file_lines} lines, function > {limits.fn_nloc} NLOC, "
           f"CCN > {limits.ccn}, > {limits.params} params.\n")
 
+
+def print_summary(report: Report) -> None:
     print("## Summary\n")
     print("| | Production | Tests |")
     print("|---|---|---|")
     labels = ["Files", "Lines of code (NLOC)", "Functions", "Functions over a limit", "Files over the line limit"]
-    for label, prod, test in zip(labels, summary_column(production, limits), summary_column(tests, limits)):
+    columns = [summary_column(results, report.limits) for results in (report.production, report.tests)]
+    for label, prod, test in zip(labels, *columns):
         print(f"| {label} | {prod} | {test} |")
     print()
 
-    print("## Production files over the line limit\n")
-    print_file_table(production, limits)
-    print("## Production functions over a limit\n")
-    print_function_table(production)
 
+def print_candidates(results: list, limits: Limits, top: int) -> None:
     print("## Review candidates\n")
     print("Ranked by how far over the limits each file is, not by how many items are over.\n")
-    ranked = sorted((r for r in production if r.severity(limits) > 0),
-                    key=lambda r: (-r.severity(limits), -r.lines))[:args.top]
+    ranked = sorted((r for r in results if r.severity(limits) > 0),
+                    key=lambda r: (-r.severity(limits), -r.lines))[:top]
     if ranked:
         for r in ranked:
             print(f"- `{r.path}`: severity {r.severity(limits):.1f}, {r.lines} lines, "
@@ -221,15 +249,32 @@ def main() -> None:
         print("None. Nothing in production code is over a limit.")
     print()
 
-    print("## Tests\n")
-    print_file_table(tests, limits)
-    print_function_table(tests)
 
-    if unreadable:
+def print_report(report: Report) -> None:
+    print_header(report)
+    print_summary(report)
+
+    print("## Production files over the line limit\n")
+    print_file_table(report.production, report.limits)
+    print("## Production functions over a limit\n")
+    print_function_table(report.production)
+    print_candidates(report.production, report.limits, report.top)
+
+    print("## Tests\n")
+    print_file_table(report.tests, report.limits)
+    print_function_table(report.tests)
+
+    if report.unreadable:
         print("## Not analysed\n")
-        for item in unreadable:
+        for item in report.unreadable:
             print(f"- `{item}`")
         print()
+
+
+def main() -> None:
+    args = read_arguments()
+    sys.stdout.reconfigure(encoding="utf-8")
+    print_report(measure(args))
 
 
 if __name__ == "__main__":

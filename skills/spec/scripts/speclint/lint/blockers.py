@@ -54,7 +54,6 @@ def check_blocked_by(ctx: Context, doc: Doc, text: str, lines: list[tuple[int, s
                    f"Blocked by entry '{ref.raw}' is not a form spec_lint reads: use a link, "
                    "or a link then › and the change name in backticks")
         elif (ref.problem is None and ref.change is not None and ref.spec is not None
-                and ctx.specs.skip_reason(ref.spec) is None
                 and ctx.history.never_held(ref.spec, ref.change)):
             f.warn("T-refs", doc.path, line,
                    f"Blocked by names change '{ref.change}', which {f.show(ref.spec.path)} "

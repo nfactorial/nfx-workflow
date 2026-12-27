@@ -51,24 +51,18 @@ class Linter:
         return self.report(len(seen))
 
     def lintable(self, doc: Doc) -> bool:
-        """Whether the document is in the current format and readable; when it is not, reports
-        why (the only finding it gets)."""
-        ctx = self.ctx
-        if doc.error:
-            ctx.findings.error("T-header", doc.path, 1, f"cannot read as UTF-8: {doc.error}")
-            return False
-        if doc.old_format:
-            found = doc.header.get("template")
-            why = (f"Template {found[0].strip()} is below v{ctx.specs.current}" if found
-                   else "no Template line")
-            ctx.findings.error("T-version", doc.path, found[1] if found else 1,
-                               f"old-format ({why}): convert it (L-convert)")
-            return False
-        if doc.version is not None and doc.version > ctx.specs.current:
-            ctx.findings.error("T-version", doc.path, doc.header["template"][1],
-                               f"Template v{doc.version} is above the current v{ctx.specs.current}")
-            return False
-        return True
+        """Whether the document is usable; when it is not, reports why (the only finding it
+        gets)."""
+        why = doc.unusable()
+        if why is None:
+            return True
+        rule, message = "T-version", why.reason
+        if why.kind == "unreadable":
+            rule = "T-header"
+        elif why.kind == "old-format":
+            message = f"old-format ({why.reason}): convert it (L-convert)"
+        self.ctx.findings.error(rule, doc.path, why.line, message)
+        return False
 
     def report(self, count: int) -> int:
         errors = warnings = 0

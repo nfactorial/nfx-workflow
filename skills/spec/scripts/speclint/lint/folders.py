@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ..discovery import has_index, norm_key
+from ..discovery import has_index, norm_key, skipped_name
 from ..document import Doc
 from .blockers import header_blocker_docs
 from .findings import Context
@@ -95,7 +95,7 @@ def check_head_folder(ctx: Context, folder: Path, head: Path, where: Path, line:
     head_blockers = header_blockers(ctx, head_doc)
     mounted = {norm_key(r) for _, _, r in head_doc.links(head_doc.body_lines())
                if r is not None and r.is_file()}  # a composition root names what it mounts
-    for sub in sorted(p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for sub in sorted(p for p in folder.iterdir() if p.is_dir() and not skipped_name(p.name)):
         if has_index(sub):
             continue  # a feature of its own, checked through its own index
         roots = root_specs(ctx, sub)
